@@ -1,0 +1,1550 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Phiên Dịch Trực Tiếp — Dịch realtime đa ngôn ngữ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFF8F2; --bg2:#FFF1E6; --surface:#FFFFFF; --surface2:#FFF4EC;
+    --ink:#1A120B; --ink2:#5C4A3A; --muted:#8A7663;
+    --line:#F0DDCE; --line2:#E8CDB6;
+    --orange:#E8490F; --orange2:#FF6B2C; --orange-soft:#FFE8DB;
+    --teal:#0E7A6B; --teal-soft:#DDF3EF; --teal-dark:#0A5C51;
+    --red:#D92D20;
+    --radius:20px;
+    --shadow:0 10px 30px rgba(180,80,20,.10), 0 2px 8px rgba(180,80,20,.06);
+    --shadow-lg:0 18px 44px rgba(180,80,20,.16);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#17110D; --bg2:#1E1510; --surface:#241A13; --surface2:#2B1E15;
+      --ink:#FFF4EA; --ink2:#D8C4B2; --muted:#A68F7A;
+      --line:#3D2B1E; --line2:#4D3625;
+      --orange:#FF7A3D; --orange2:#FF8F57; --orange-soft:#3D2415;
+      --teal:#2EC4B0; --teal-soft:#123B35; --teal-dark:#2EC4B0;
+      --shadow:0 10px 30px rgba(0,0,0,.35); --shadow-lg:0 18px 44px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Be Vietnam Pro","Noto Sans SC",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+  button,[role="button"],select,input,textarea{font-family:inherit}
+  button{min-height:44px;cursor:pointer}
+  a{color:var(--orange)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px 48px}
+
+  /* ===== Top intro ===== */
+  .hero{padding:22px 0 6px;text-align:center}
+  .live-badge{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;color:var(--ink2);box-shadow:var(--shadow)}
+  .live-dot{width:9px;height:9px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 0 rgba(34,197,94,.5);animation:pulse 1.8s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.45)}70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+  @media (prefers-reduced-motion: reduce){.live-dot{animation:none}}
+  .hero h1{font-size:clamp(28px,5.5vw,44px);line-height:1.08;font-weight:900;letter-spacing:-.02em;margin:14px 0 8px}
+  .hero h1 em{font-style:normal;color:var(--orange)}
+  .hero p{margin:0 auto;max-width:620px;color:var(--ink2);font-size:15.5px}
+  .hero p strong{color:var(--ink)}
+
+  /* ===== Main console ===== */
+  .console{background:var(--surface);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow-lg);margin-top:20px;overflow:hidden}
+  .console-top{padding:16px 16px 14px;border-bottom:1px solid var(--line);background:var(--surface2)}
+  .pair-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .seg{display:flex;background:var(--surface);border:1px solid var(--line2);border-radius:999px;padding:4px;gap:4px}
+  .seg button{border:0;background:transparent;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14.5px;color:var(--ink2);min-height:44px}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  @media (prefers-color-scheme: dark){.seg button[aria-pressed="true"]{background:var(--orange);color:#fff}}
+  .toggles{display:flex;flex-wrap:wrap;gap:8px}
+  .toggle{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line2);border-radius:999px;padding:6px 12px 6px 8px;font-size:13.5px;font-weight:600;color:var(--ink2);min-height:44px;cursor:pointer}
+  .toggle .sw{width:40px;height:24px;border-radius:999px;background:var(--line2);position:relative;flex:none;transition:background .2s}
+  .toggle .sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:left .2s}
+  .toggle.on .sw{background:var(--teal)}
+  .toggle.on .sw::after{left:19px}
+
+  .statusbar{display:flex;align-items:center;gap:10px;margin-top:12px;background:var(--surface);border:1px dashed var(--line2);border-radius:14px;padding:10px 14px;font-size:14px;color:var(--ink2);min-height:48px}
+  .statusbar .bars{display:none;align-items:flex-end;gap:3px;height:18px;flex:none}
+  .statusbar.listening .bars{display:flex}
+  .statusbar .bars i{width:4px;background:var(--orange);border-radius:2px;animation:eq 0.9s ease-in-out infinite}
+  .statusbar .bars i:nth-child(1){height:8px}.statusbar .bars i:nth-child(2){height:16px;animation-delay:.15s}.statusbar .bars i:nth-child(3){height:11px;animation-delay:.3s}.statusbar .bars i:nth-child(4){height:17px;animation-delay:.45s}
+  @keyframes eq{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1)}}
+  @media (prefers-reduced-motion: reduce){.statusbar .bars i{animation:none}}
+  #statusText{flex:1}
+  #interimText{font-style:italic;color:var(--orange);font-weight:600}
+
+  /* Conversation */
+  .convo{padding:16px;min-height:300px;max-height:52vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px;background:var(--surface)}
+  .empty{text-align:center;padding:34px 16px;color:var(--muted)}
+  .empty .big{font-size:40px;line-height:1}
+  .empty h2{color:var(--ink);font-size:19px;margin:12px 0 6px}
+  .empty p{margin:0 auto;max-width:440px;font-size:14.5px}
+  .entry{border-radius:18px;padding:14px 16px;border:1px solid var(--line);animation:in .25s ease}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){.entry{animation:none}}
+  .entry.me{background:var(--teal-soft);border-color:transparent;margin-right:6%}
+  .entry.partner{background:var(--orange-soft);border-color:transparent;margin-left:6%}
+  .entry.flip .orig,.entry.flip .trans{transform:rotate(180deg)}
+  .entry-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .who{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+  .entry.me .who{color:var(--teal-dark)}
+  .entry.partner .who{color:var(--orange)}
+  .etime{font-size:12px;color:var(--muted)}
+  .entry-actions{margin-left:auto;display:flex;gap:6px}
+  .icon-btn{width:40px;height:40px;min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:17px;display:inline-flex;align-items:center;justify-content:center;padding:0}
+  .orig{font-size:15px;color:var(--ink2)}
+  .trans{font-size:21px;font-weight:700;line-height:1.4;margin-top:4px;word-break:break-word}
+  .trans .zh{font-family:"Noto Sans SC","Be Vietnam Pro",sans-serif}
+  .pinyin{font-size:13.5px;color:var(--muted);margin-top:2px;font-style:italic}
+  .entry.pending .trans{color:var(--muted);font-size:16px;font-weight:500}
+
+  /* Mic dock */
+  .dock{border-top:1px solid var(--line);padding:16px;background:var(--surface2)}
+  .mic-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:560px){.mic-row{grid-template-columns:1fr}}
+  .mic-btn{border:0;border-radius:20px;padding:16px 14px;display:flex;align-items:center;gap:14px;text-align:left;color:#fff;box-shadow:var(--shadow);transition:transform .12s}
+  .mic-btn:active{transform:scale(.98)}
+  .mic-btn.me{background:var(--teal)}
+  .mic-btn.partner{background:var(--orange)}
+  .mic-btn .mic-ic{width:56px;height:56px;flex:none;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:27px}
+  .mic-btn.recording .mic-ic{background:#fff;color:var(--red);animation:pulse 1.2s infinite}
+  .mic-btn b{display:block;font-size:17px;line-height:1.25}
+  .mic-btn span{display:block;font-size:13px;opacity:.88;margin-top:2px}
+
+  /* One-press realtime session */
+  .start-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+  .start-btn{border:0;border-radius:22px;background:var(--orange);color:#fff;width:100%;max-width:560px;padding:20px 22px;box-shadow:var(--shadow-lg);transition:transform .12s}
+  .start-btn:active{transform:scale(.98)}
+  .start-btn b{display:block;font-size:clamp(21px,4.5vw,27px);font-weight:900;letter-spacing:.01em;line-height:1.2}
+  .start-btn span{display:block;font-size:14px;opacity:.92;margin-top:4px;font-weight:500}
+  .start-btn.live{background:var(--red)}
+  .start-btn.live b{animation:pulse 1.4s infinite}
+  .listen-ind{display:none;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line2);border-radius:999px;padding:8px 16px;font-size:14.5px;font-weight:700;color:var(--ink2)}
+  .listen-ind.show{display:inline-flex}
+  .listen-ind .rec-dot{width:11px;height:11px;border-radius:50%;background:var(--red);flex:none;animation:pulse 1.2s infinite}
+  .listen-ind strong{color:var(--ink)}
+  .turn-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .turn-row .btn{min-height:42px;font-size:13.5px;padding:8px 14px}
+  .pitem.live{border-style:dashed;border-color:var(--orange);background:var(--surface)}
+  .pitem.live .ptext{color:var(--ink2);font-weight:500;font-style:italic}
+  .type-row{margin-top:14px}
+  .type-row label{font-size:13px;font-weight:700;color:var(--ink2);display:block;margin-bottom:6px}
+  .type-flex{display:flex;gap:8px;flex-wrap:wrap}
+  .type-flex textarea{flex:1 1 260px;border:1px solid var(--line2);border-radius:14px;padding:12px 14px;font-size:16px;background:var(--surface);color:var(--ink);resize:vertical;min-height:52px}
+  .type-flex textarea:focus{outline:2px solid var(--orange);outline-offset:1px}
+  .btn{border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:14px;padding:10px 16px;font-weight:700;font-size:14.5px;min-height:48px}
+  .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  @media (prefers-color-scheme: dark){.btn.primary{background:var(--orange);border-color:var(--orange);color:#fff}}
+  .btn.ghost-danger{color:var(--red)}
+  .dock-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .hint{font-size:13px;color:var(--muted);margin:10px 2px 0}
+
+  /* Micro permission panel */
+  .mic-panel{margin-bottom:14px;background:var(--surface);border:1px solid var(--line2);border-radius:16px;padding:14px 16px;text-align:left}
+  .mic-panel.alert{border-color:var(--red)}
+  .mic-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .mic-head b{font-size:15.5px}
+  .mic-state{margin-left:auto;font-size:12.5px;font-weight:800;padding:4px 11px;border-radius:999px;background:var(--surface2);border:1px solid var(--line2);color:var(--ink2);white-space:nowrap}
+  .mic-state.ok{background:var(--teal-soft);color:var(--teal-dark);border-color:transparent}
+  .mic-state.bad{background:#FDECEA;color:var(--red);border-color:transparent}
+  @media (prefers-color-scheme: dark){.mic-state.bad{background:#3D1B16}}
+  .mic-meter{height:12px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin-top:10px}
+  .mic-meter i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--teal),var(--orange));transition:width .08s linear}
+  .mic-msg{font-size:13.5px;color:var(--ink2);margin:8px 0 0}
+  .mic-msg strong{color:var(--ink)}
+  .phone-note{background:var(--orange-soft);border:1px dashed var(--orange);border-radius:12px;padding:10px 12px}
+  .mic-panel details{margin-top:10px;font-size:13.5px;color:var(--ink2)}
+  .mic-panel summary{cursor:pointer;font-weight:700;color:var(--ink);padding:6px 0}
+  .mic-panel details ul{margin:6px 0 2px;padding-left:20px}
+  .mic-panel details li{margin-bottom:6px}
+  .mic-panel details strong{color:var(--ink)}
+
+  /* Sections */
+  section.block{margin-top:34px}
+  .block-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  .block-head h2{font-size:23px;font-weight:800;letter-spacing:-.01em;margin:0}
+  .block-head p{margin:0;color:var(--ink2);font-size:14.5px}
+  .cat-row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+  .cat-row button{border:1px solid var(--line2);background:var(--surface);color:var(--ink2);border-radius:999px;padding:8px 15px;font-weight:700;font-size:13.5px;min-height:42px}
+  .cat-row button[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#fff}
+  .phrase-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .phrase{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:15px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:7px}
+  .phrase .vi{font-weight:700;font-size:16px;line-height:1.4}
+  .phrase .tr{font-size:16.5px;line-height:1.45;color:var(--ink)}
+  .phrase .tr .zh{font-family:"Noto Sans SC",sans-serif;font-weight:500}
+  .phrase .py{font-size:13px;color:var(--muted);font-style:italic}
+  .phrase .row{display:flex;gap:8px;margin-top:4px}
+  .phrase .speak-btn{flex:1;border:0;border-radius:12px;background:var(--orange);color:#fff;font-weight:700;font-size:14.5px;padding:10px;min-height:46px}
+  .phrase .speak-btn.en{background:var(--teal)}
+  .phrase .cat-tag{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+  .step .n{width:34px;height:34px;border-radius:10px;background:var(--orange-soft);color:var(--orange);font-weight:900;display:flex;align-items:center;justify-content:center;font-size:16px}
+  .step h3{margin:10px 0 4px;font-size:16px}
+  .step p{margin:0;font-size:14px;color:var(--ink2)}
+  .note-box{margin-top:14px;background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:14px;color:var(--ink2)}
+  .note-box strong{color:var(--ink)}
+  /* Language picker */
+  .lang-selects{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+  .lang-field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2)}
+  .lang-field select{border:1px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:15.5px;font-weight:600;min-height:48px;max-width:230px;text-transform:none;letter-spacing:0}
+  .lang-field select:focus{outline:2px solid var(--orange);outline-offset:1px}
+  .swap-lang-btn{width:48px;height:48px;min-height:48px;border-radius:50%;border:1px solid var(--line2);background:var(--surface);color:var(--orange);font-size:20px;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none}
+  /* Supported languages */
+  .lang-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}
+  .lang-item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);font-size:14.5px}
+  .lang-item b{display:block;font-size:15.5px}
+  .lang-item span{color:var(--muted);font-size:13px}
+
+  /* ===== Saydi-style two-way frame ===== */
+  .mode-tabs{display:flex;gap:26px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+  .mode-tabs button{border:0;background:transparent;font-size:16px;font-weight:700;color:var(--muted);padding:8px 2px 10px;min-height:44px;border-bottom:3px solid transparent;border-radius:0}
+  .mode-tabs button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+  .saydi-frame{margin-top:10px;padding:10px;border-radius:34px;background:linear-gradient(135deg,#E8490F 0%,#FF6B2C 45%,#FF9E57 100%);box-shadow:var(--shadow-lg)}
+  @media (prefers-color-scheme: dark){.saydi-frame{background:linear-gradient(135deg,#B23408 0%,#E8490F 55%,#FF7A3D 100%)}}
+  .saydi-frame .console{margin-top:0;border:0;border-radius:26px}
+  .saydi-desc{text-align:center;padding:14px 18px 4px}
+  .saydi-pill{display:inline-block;border:1.5px solid #3B82F6;color:#2563EB;background:transparent;border-radius:999px;padding:5px 16px;font-size:13.5px;font-weight:700}
+  @media (prefers-color-scheme: dark){.saydi-pill{border-color:#60A5FA;color:#93C5FD}}
+  .saydi-desc p{margin:8px auto 4px;max-width:640px;font-size:14.5px;color:#2563EB;line-height:1.55}
+  @media (prefers-color-scheme: dark){.saydi-desc p{color:#93C5FD}}
+  .tv-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px 16px 14px;border-bottom:1px solid var(--line);background:var(--surface)}
+  .tv-row .btn{display:inline-flex;align-items:center;gap:8px}
+  .btn.tv{background:var(--orange);border-color:var(--orange);color:#fff}
+
+  /* Dual parallel panels */
+  .dual{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:16px;background:var(--surface);min-height:320px}
+  .dual.swapped .panel.vi{order:1}.dual.swapped .panel.partner{order:2}
+  .panel{border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+  .panel-head{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface2);flex-wrap:wrap}
+  .lang-chip{font-size:13px;font-weight:700;color:var(--ink2);background:var(--surface);border:1px solid var(--line2);border-radius:8px;padding:4px 10px}
+  .speaker{font-size:14.5px;font-weight:800}
+  .panel.vi .speaker{color:var(--teal-dark)}
+  .panel.partner .speaker{color:var(--orange)}
+  .plist{flex:1;overflow-y:auto;max-height:46vh;min-height:210px;padding:12px;display:flex;flex-direction:column;gap:10px}
+  .plist .empty{padding:22px 8px}
+  .plist .empty .big{font-size:30px}
+  .plist .empty p{font-size:13.5px}
+  .pitem{border-radius:14px;padding:11px 13px;background:var(--surface2);border:1px solid var(--line);animation:in .25s ease}
+  @media (prefers-reduced-motion: reduce){.pitem{animation:none}}
+  .pitem .ptime{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.04em}
+  .pitem .ptext{font-size:19px;font-weight:600;line-height:1.45;word-break:break-word;margin-top:2px}
+  .pitem .ptext .zh{font-family:"Noto Sans SC","Be Vietnam Pro",sans-serif}
+  .pitem.pending .ptext{color:var(--muted);font-size:15px;font-weight:500}
+  .pitem.linked{outline:2px solid var(--orange);outline-offset:1px}
+  .pitem .pinyin{font-size:13px}
+  .pitem .pactions{display:flex;gap:6px;margin-top:6px}
+  .dual.flip-partner .panel.partner .ptext,.dual.flip-partner .panel.partner .pinyin{transform:rotate(180deg)}
+  .swap-btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:46px;height:46px;min-height:46px;border-radius:50%;border:3px solid var(--surface);background:var(--orange);color:#fff;font-size:19px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);padding:0}
+  @media (max-width:640px){
+    .dual{grid-template-columns:1fr}
+    .swap-btn{top:auto;bottom:-4px}
+    .plist{max-height:34vh;min-height:150px}
+  }
+  body.pinyin-on .pitem .pinyin,body.pinyin-on .phrase .py{color:var(--orange);font-size:14.5px;font-weight:600}
+  .dock.one-way #turnMe{display:none}
+
+  /* In-page TV presentation overlay (fallback when popup is blocked) */
+  .tv-overlay{position:fixed;inset:0;z-index:80;background:#0B0B0F;color:#fff;display:none;flex-direction:column;padding:22px 26px;overflow:hidden}
+  .tv-overlay.show{display:flex}
+  .tv-overlay header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .tv-overlay h2{margin:0;font-size:clamp(20px,3vw,30px)}
+  .tv-overlay .tv-close{background:#fff;color:#111;border:0;border-radius:12px;padding:10px 18px;font-weight:800;font-size:15px}
+  .tv-rows{flex:1;overflow-y:auto;margin-top:16px;display:flex;flex-direction:column;gap:14px}
+  .tv-rowitem{display:grid;grid-template-columns:1fr 1fr;gap:18px;background:#17171F;border:1px solid #2A2A38;border-radius:16px;padding:16px 18px}
+  @media (max-width:640px){.tv-rowitem{grid-template-columns:1fr}}
+  .tv-rowitem .cell .who{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.75;background:transparent;border:0;color:#fff;padding:0}
+  .tv-rowitem .cell .txt{font-size:clamp(20px,2.6vw,30px);font-weight:700;line-height:1.4;margin-top:4px;word-break:break-word}
+  .tv-rowitem .cell.partner-cell .txt{color:#FFB38A}
+  .tv-empty{color:#9A9AB0;font-size:20px;text-align:center;padding:40px 10px}
+
+  footer{margin-top:36px;text-align:center;color:var(--muted);font-size:13px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-size:14.5px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center;box-shadow:var(--shadow-lg)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="live-badge"><span class="live-dot"></span> Miễn phí · Không cần đăng ký · Dùng ngay trên trình duyệt</span>
+    <h1>Dịch trực tiếp <em>đa ngôn ngữ</em>,<br>theo thời gian thực</h1>
+    <p>Chọn <strong>hai ngôn ngữ bất kỳ</strong> trong 16 ngôn ngữ, bấm <strong>BẮT ĐẦU</strong> một lần — trang tự thu tiếng qua micro, tự nghe cả hai phía, tự dịch và <strong>đọc to bản dịch</strong>, đồng thời hiện chữ lớn lên màn hình phụ để đẩy lên <strong>TV / máy chiếu</strong>. Máy tự chuyển lượt nghe giữa hai phía sau mỗi câu, không cần bấm lại. Dùng cho họp với đối tác nước ngoài, tiếp khách, du lịch hay học ngoại ngữ — ai mở link cũng dùng được ngay.</p>
+  </div>
+
+  <!-- Mode tabs kiểu Saydi -->
+  <div class="mode-tabs" role="group" aria-label="Chế độ dịch">
+    <button type="button" id="tabBi" aria-pressed="true">⇄ Hai chiều</button>
+    <button type="button" id="tabOne" aria-pressed="false">🎙 Một chiều</button>
+    <button type="button" id="tabPin" aria-pressed="false">🗎 Phiên âm</button>
+  </div>
+
+  <!-- ================= CONSOLE ================= -->
+  <div class="saydi-frame">
+  <div class="console" id="top">
+    <div class="saydi-desc">
+      <span class="saydi-pill" id="modePill">Dịch hai chiều</span>
+      <p id="modeDesc">Thay vì chỉ dịch từ khóa, chế độ hai chiều xử lý các cuộc hội thoại tự nhiên và tức thì giữa hai ngôn ngữ, đồng thời bảo toàn trọn vẹn ý định và mọi sắc thái tinh tế trong lời nói của bạn.</p>
+    </div>
+    <div class="console-top">
+      <div class="pair-row">
+        <div class="lang-selects">
+          <label class="lang-field">Tôi nói
+            <select id="langMe" aria-label="Ngôn ngữ của tôi"><option value="vi" selected>Tiếng Việt</option><option value="en">Tiếng Anh · English</option><option value="zh">Tiếng Trung · 中文</option><option value="ja">Tiếng Nhật · 日本語</option><option value="ko">Tiếng Hàn · 한국어</option><option value="fr">Tiếng Pháp · Français</option><option value="de">Tiếng Đức · Deutsch</option><option value="es">Tiếng Tây Ban Nha · Español</option><option value="ru">Tiếng Nga · Русский</option><option value="th">Tiếng Thái · ไทย</option><option value="id">Tiếng Indonesia · Bahasa Indonesia</option><option value="ms">Tiếng Mã Lai · Bahasa Melayu</option><option value="hi">Tiếng Hindi · हिन्दी</option><option value="ar">Tiếng Ả Rập · العربية</option><option value="pt">Tiếng Bồ Đào Nha · Português</option><option value="it">Tiếng Ý · Italiano</option></select>
+          </label>
+          <button type="button" class="swap-lang-btn" id="swapLangBtn" title="Đổi chiều hai ngôn ngữ" aria-label="Đổi chiều hai ngôn ngữ">⇄</button>
+          <label class="lang-field">Đối tác nói
+            <select id="langPartner" aria-label="Ngôn ngữ của đối tác"><option value="vi">Tiếng Việt</option><option value="en" selected>Tiếng Anh · English</option><option value="zh">Tiếng Trung · 中文</option><option value="ja">Tiếng Nhật · 日本語</option><option value="ko">Tiếng Hàn · 한국어</option><option value="fr">Tiếng Pháp · Français</option><option value="de">Tiếng Đức · Deutsch</option><option value="es">Tiếng Tây Ban Nha · Español</option><option value="ru">Tiếng Nga · Русский</option><option value="th">Tiếng Thái · ไทย</option><option value="id">Tiếng Indonesia · Bahasa Indonesia</option><option value="ms">Tiếng Mã Lai · Bahasa Melayu</option><option value="hi">Tiếng Hindi · हिन्दी</option><option value="ar">Tiếng Ả Rập · العربية</option><option value="pt">Tiếng Bồ Đào Nha · Português</option><option value="it">Tiếng Ý · Italiano</option></select>
+          </label>
+        </div>
+        <div class="toggles">
+          <button type="button" class="toggle on" id="autoSpeakBtn" role="switch" aria-checked="true">
+            <span class="sw" aria-hidden="true"></span>
+            Tự đọc bản dịch
+          </button>
+          <button type="button" class="toggle" id="faceBtn" role="switch" aria-checked="false">
+            <span class="sw" aria-hidden="true"></span>
+            Xoay chữ cho người đối diện
+          </button>
+        </div>
+      </div>
+      <div class="statusbar" id="statusbar" role="status" aria-live="polite">
+        <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span id="statusText">Bấm nút BẮT ĐẦU bên dưới — máy sẽ tự nghe liên tục cả hai phía, tự dịch và hiện lên màn hình phụ. Nói chậm, từng câu ngắn, cách máy khoảng 20–30&nbsp;cm.</span>
+        <span id="interimText"></span>
+      </div>
+    </div>
+
+    <div class="tv-row">
+      <button type="button" class="btn tv" id="tvBtn">📺 Mở màn hình phụ — TV / máy chiếu</button>
+      <button type="button" class="btn" id="presentBtn">⛶ Trình chiếu toàn màn hình</button>
+      <button type="button" class="btn" id="downloadParallelBtn">⬇ Tải bản song song (2 cột)</button>
+    </div>
+
+    <div class="dual" id="convo" aria-live="polite">
+      <div class="panel partner" id="panelPartner">
+        <div class="panel-head">
+          <span class="lang-chip" id="chipPartner">Tiếng Anh</span>
+          <span class="speaker">Người nói 1 · Đối tác</span>
+        </div>
+        <div class="plist" id="listPartner">
+          <div class="empty" id="emptyPartner">
+            <div class="big" aria-hidden="true">🎙️</div>
+            <p>Bắt đầu nói để xem bản ghi…</p>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="swap-btn" id="swapBtn" title="Đổi vị trí hai cột" aria-label="Đổi vị trí hai cột trái phải">⇄</button>
+      <div class="panel vi" id="panelVi">
+        <div class="panel-head">
+          <span class="lang-chip" id="chipMe">Tiếng Việt</span>
+          <span class="speaker">Người nói 2 · Tôi</span>
+        </div>
+        <div class="plist" id="listVi">
+          <div class="empty" id="emptyVi">
+            <div class="big" aria-hidden="true">💬</div>
+            <p>Bắt đầu nói để xem bản dịch…</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dock">
+      <div class="mic-panel" id="micPanel">
+        <div class="mic-head">
+          <b>🎤 Micro của thiết bị (laptop / điện thoại)</b>
+          <span class="mic-state" id="micState">Chưa kiểm tra</span>
+        </div>
+        <div class="mic-meter" aria-hidden="true"><i id="micMeterFill"></i></div>
+        <p class="mic-msg" id="micMsg">Trang chỉ xin quyền micro <strong>đúng một lần</strong>, ngay khi bạn bấm <strong>BẮT ĐẦU PHIÊN DỊCH</strong>, rồi giữ micro suốt cả phiên — không hỏi lại khi đổi lượt nói, khi đổi ngôn ngữ hay khi máy đọc bản dịch. Nói thử vài tiếng ở nút kiểm tra bên dưới, thanh đo phía trên nhảy theo tiếng nói là micro đang thu tốt.</p>
+        <p class="mic-msg phone-note" id="micPersistNote">🔒 <strong>Để Chrome không hỏi lại quyền micro:</strong> khi hộp <strong>“Tệp này muốn — Sử dụng micrô của bạn”</strong> hiện lên, hãy chọn <strong>“Cho phép mỗi khi truy cập trang web”</strong>. Đừng chọn <strong>“Cho phép lần này”</strong> — chọn mục đó thì Chrome sẽ hỏi lại ở lần mở / lần nghe tiếp theo. Chọn “Cho phép mỗi khi…” đúng một lần là từ sau máy nghe ngay, không hỏi nữa.</p>
+        <p class="mic-msg" id="micEmbedNote" style="display:none">⚠ Trang đang mở <strong>trong khung nhúng của ứng dụng</strong> — khung này thường chặn hộp hỏi quyền micro, và kể cả khi đã cho phép micro, dịch vụ <strong>nhận giọng nói vẫn có thể bị khung nhúng chặn</strong> (micro thu được tiếng nhưng máy không phiên âm ra chữ). Hãy mở đường link của trang <strong>trực tiếp bằng trình duyệt Chrome</strong> trên laptop / điện thoại, rồi bấm BẮT ĐẦU — Chrome sẽ hiện hộp hỏi quyền micro ngay và nhận giọng chạy đầy đủ.</p>
+        <p class="mic-msg phone-note" id="micPhoneNote" style="display:none">📱 <strong>Bạn đang mở bằng điện thoại:</strong> để nói trực tiếp được, hãy mở trang này bằng <strong>Chrome (Android)</strong> hoặc <strong>Safari (iPhone)</strong>. Nếu đang mở trong trình duyệt nhúng của một ứng dụng, bấm nút <strong>⋯ / Chia sẻ → “Mở bằng trình duyệt”</strong> — trình duyệt nhúng thường chặn micro và nhận giọng nên bấm BẮT ĐẦU sẽ không chạy. Trong lúc họp: <strong>đừng tắt màn hình, đừng chuyển sang ứng dụng khác</strong> — điện thoại sẽ ngắt micro ngay. Trang tự giữ sáng màn hình trong suốt phiên dịch, và trên điện thoại máy nghe <strong>từng câu một</strong> rồi tự nghe tiếp câu sau.</p>
+        <div class="dock-actions" style="margin-top:10px">
+          <button type="button" class="btn primary" id="micTestBtn">🎤 Kiểm tra micro / Xin quyền micro</button>
+          <button type="button" class="btn" id="srTestBtn">🗣 Kiểm tra nhận giọng nói (nói thử 1 câu)</button>
+        </div>
+        <p class="mic-msg" id="srTestMsg" style="display:none"></p>
+        <details>
+          <summary>Không thấy hộp hỏi quyền micro? Mở khoá micro theo cách này</summary>
+          <ul>
+            <li><strong>Hộp “Tệp này muốn — Sử dụng micrô của bạn” cứ hiện lại:</strong> đó là hộp Chrome hiện khi mở file lưu trên máy. Hãy chọn <strong>“Cho phép mỗi khi truy cập trang web”</strong> thay vì “Cho phép lần này” — chọn một lần, Chrome ghi nhớ cho file này và không hỏi lại nữa. Trang cũng chỉ xin quyền đúng một lần khi bấm BẮT ĐẦU và giữ micro suốt phiên.</li>
+            <li><strong>Laptop (Chrome):</strong> bấm biểu tượng ổ khoá ở đầu thanh địa chỉ → “Cài đặt trang web” (Site settings) → Micro → chọn “Cho phép” (Allow) → tải lại trang → bấm BẮT ĐẦU.</li>
+            <li><strong>Điện thoại Android (Chrome):</strong> bấm biểu tượng ổ khoá trên thanh địa chỉ → “Quyền” (Permissions) → Micro → Cho phép; hoặc menu ⋮ → Cài đặt → Cài đặt trang web → Micro → cho phép trang này.</li>
+            <li><strong>iPhone:</strong> nếu đã từng bấm “Không cho phép”, vào Cài đặt của máy → ứng dụng trình duyệt (Safari/Chrome) → Micro để bật lại, rồi mở lại trang. Nhận giọng trên iPhone còn hạn chế — khi đó dùng ô gõ chữ bên dưới, dịch &amp; đọc vẫn chạy bình thường.</li>
+            <li><strong>Đang mở trang trong ứng dụng chat:</strong> mở link trang bằng Chrome bên ngoài ứng dụng (không mở trong khung chat) thì hộp hỏi quyền micro mới hiện.</li>
+          </ul>
+        </details>
+      </div>
+
+      <div class="start-wrap">
+        <button type="button" class="start-btn" id="startBtn">
+          <b>▶ BẮT ĐẦU PHIÊN DỊCH</b>
+          <span>Bấm một lần — máy tự nghe, tự dịch, tự hiện lên TV / máy chiếu</span>
+        </button>
+        <div class="listen-ind" id="listenInd" role="status">
+          <span class="rec-dot" aria-hidden="true"></span>
+          <span>Đang nghe: <strong id="listenWho">Tiếng Việt (phía tôi)</strong> — cứ nói tự nhiên, máy tự chuyển lượt sau mỗi câu</span>
+        </div>
+        <div class="turn-row">
+          <button type="button" class="btn" id="turnMe">↩ Nghe phía tôi trước</button>
+          <button type="button" class="btn" id="turnPartner">↪ Nghe đối tác trước</button>
+        </div>
+      </div>
+
+      <div class="type-row">
+        <label for="typeInput">Hoặc gõ chữ khi phòng ồn / micro không dùng được:</label>
+        <div class="type-flex">
+          <textarea id="typeInput" rows="2" placeholder="Gõ câu của tôi hoặc câu của đối tác vào đây…"></textarea>
+        </div>
+        <div class="dock-actions">
+          <button type="button" class="btn primary" id="typeMine">Dịch câu của tôi →</button>
+          <button type="button" class="btn" id="typePartner">← Dịch câu đối tác</button>
+          <button type="button" class="btn" id="downloadBtn">⬇ Tải biên bản hội thoại</button>
+          <button type="button" class="btn ghost-danger" id="clearBtn">Xoá hội thoại</button>
+        </div>
+        <p class="hint">Cách nói để máy nghe đúng lượt: nói từng câu ngắn (dưới ~15 từ), nói xong dừng một nhịp — máy nghe thấy câu hoàn chỉnh sẽ tự dịch, đọc to bản dịch (tạm ngưng nghe trong lúc đọc để không nghe nhầm tiếng loa), rồi tự chuyển sang nghe phía còn lại. Nếu phía khác nói trước lượt đang nghe, bấm nút “Nghe phía … trước” để đổi lượt ngay. Số tiền, số liệu và thời hạn quan trọng nên nhắc lại bằng chữ để hai bên cùng xác nhận trên màn hình.</p>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /saydi-frame -->
+
+  <!-- ================= PHRASES ================= -->
+  <section class="block" aria-labelledby="phraseTitle">
+    <div class="block-head">
+      <h2 id="phraseTitle">Câu mẫu cho buổi họp</h2>
+      <p>Chọn một câu, bấm “Dịch &amp; đọc” — máy tự dịch sang ngôn ngữ đối tác đang chọn ở trên và đọc to, không cần nói trước.</p>
+    </div>
+    <div class="cat-row" id="catRow" role="group" aria-label="Nhóm câu mẫu"></div>
+    <div class="phrase-grid" id="phraseGrid"></div>
+  </section>
+
+  <!-- ================= SUPPORTED LANGUAGES ================= -->
+  <section class="block" aria-labelledby="langsTitle">
+    <div class="block-head">
+      <h2 id="langsTitle">16 ngôn ngữ được hỗ trợ</h2>
+      <p>Chọn bất kỳ hai ngôn ngữ nào ở phần điều khiển phía trên — dịch được cả hai chiều giữa hai ngôn ngữ đó.</p>
+    </div>
+    <div class="lang-grid">
+      <div class="lang-item"><b>Tiếng Việt</b><span>Vietnamese</span></div>
+      <div class="lang-item"><b>Tiếng Anh</b><span>English</span></div>
+      <div class="lang-item"><b>Tiếng Trung</b><span>中文 · kèm phiên âm pinyin</span></div>
+      <div class="lang-item"><b>Tiếng Nhật</b><span>日本語</span></div>
+      <div class="lang-item"><b>Tiếng Hàn</b><span>한국어</span></div>
+      <div class="lang-item"><b>Tiếng Pháp</b><span>Français</span></div>
+      <div class="lang-item"><b>Tiếng Đức</b><span>Deutsch</span></div>
+      <div class="lang-item"><b>Tiếng Tây Ban Nha</b><span>Español</span></div>
+      <div class="lang-item"><b>Tiếng Nga</b><span>Русский</span></div>
+      <div class="lang-item"><b>Tiếng Thái</b><span>ไทย</span></div>
+      <div class="lang-item"><b>Tiếng Indonesia</b><span>Bahasa Indonesia</span></div>
+      <div class="lang-item"><b>Tiếng Mã Lai</b><span>Bahasa Melayu</span></div>
+      <div class="lang-item"><b>Tiếng Hindi</b><span>हिन्दी</span></div>
+      <div class="lang-item"><b>Tiếng Ả Rập</b><span>العربية</span></div>
+      <div class="lang-item"><b>Tiếng Bồ Đào Nha</b><span>Português</span></div>
+      <div class="lang-item"><b>Tiếng Ý</b><span>Italiano</span></div>
+    </div>
+    <div class="note-box">Nhận giọng nói do trình duyệt cung cấp nên mức hỗ trợ từng ngôn ngữ có thể khác nhau theo thiết bị: đầy đủ nhất trên <strong>Chrome (máy tính / Android)</strong>. Ngôn ngữ nào chưa nhận giọng được trên thiết bị của bạn thì vẫn <strong>gõ chữ để dịch và nghe đọc</strong> bình thường. Phần dịch dùng <strong>Google Dịch</strong> làm máy dịch chính và tự chuyển sang <strong>MyMemory</strong> dự phòng khi Google không phản hồi, nên cần kết nối internet.</div>
+  </section>
+
+  <!-- ================= GUIDE ================= -->
+  <section class="block" aria-labelledby="guideTitle">
+    <div class="block-head"><h2 id="guideTitle">Cách dùng trong phòng họp</h2></div>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Nối TV trước, đặt máy giữa bàn</h3><p>Cắm HDMI laptop → TV/máy chiếu, bấm Win + P chọn Extend. Để laptop ở giữa hai bên, tăng âm lượng loa và độ sáng màn hình.</p></div>
+      <div class="step"><div class="n">2</div><h3>Chỉ bấm BẮT ĐẦU một lần</h3><p>Bấm nút cam “BẮT ĐẦU PHIÊN DỊCH” — khi Chrome hỏi quyền micro, chọn <strong>“Cho phép mỗi khi truy cập trang web”</strong> để không bị hỏi lại. Trang chỉ xin quyền đúng lần này rồi giữ micro suốt phiên. Máy tự mở màn hình phụ cho TV, tự nghe liên tục cả hai phía và tự chuyển lượt giữa hai ngôn ngữ sau mỗi câu — không cần bấm thêm gì nữa. Bấm lại nút đó (đang là “DỪNG PHIÊN DỊCH”) khi họp xong.</p></div>
+      <div class="step"><div class="n">3</div><h3>Chốt số liệu trên màn hình</h3><p>Giá, số lượng, tiến độ, thời hạn — để đối tác đọc lại bản dịch chữ lớn và gật đầu xác nhận trước khi sang ý tiếp theo.</p></div>
+      <div class="step"><div class="n">4</div><h3>Màn hình TV tự mở khi bấm Bắt đầu</h3><p>Ngay khi bấm BẮT ĐẦU, cửa sổ trình chiếu tự mở — kéo cửa sổ đó sang màn hình TV/máy chiếu rồi bấm F11 cho toàn màn hình. Cửa sổ này chỉ hiện 2 ô dịch hai chiều chữ rất to, không có nút điều khiển, và tự cập nhật theo từng câu nói. Nếu cần mở lại, dùng nút <strong>“Mở màn hình phụ — TV / máy chiếu”</strong>.</p></div>
+    </div>
+    <div class="note-box">
+      <strong>Nối laptop với TV / máy chiếu (Windows):</strong> cắm cáp HDMI từ laptop vào TV/máy chiếu, chọn đúng nguồn vào (Input/Source) trên TV. Sau đó bấm <strong>Win + P</strong> trên laptop: chọn <strong>Extend (Mở rộng)</strong> để laptop giữ màn điều khiển còn TV hiện cửa sổ trình chiếu riêng — kéo cửa sổ trình chiếu sang phía TV bằng chuột; hoặc chọn <strong>Duplicate (Nhân bản)</strong> nếu muốn TV hiện y hệt màn laptop. Nếu trình duyệt chặn cửa sổ phụ, bấm cho phép pop-up cho trang này, hoặc dùng nút “Trình chiếu toàn màn hình” ngay trên trang và chọn Duplicate. Sau cuộc họp, bấm <strong>“Tải bản song song (2 cột)”</strong> để lưu lại toàn bộ nội dung hai ngôn ngữ cạnh nhau.
+    </div>
+    <div class="note-box">
+      <strong>Lưu ý kỹ thuật:</strong> nhận giọng nói chạy tốt nhất trên <strong>Chrome (Android / máy tính)</strong> — lần đầu bấm BẮT ĐẦU, trình duyệt hỏi quyền micro đúng một lần, chọn “Cho phép mỗi khi truy cập trang web” (không chọn “Cho phép lần này”) để các lần sau không hỏi lại. Trên iPhone, nhận giọng một số ngôn ngữ có thể không khả dụng tuỳ phiên bản Safari: khi đó dùng ô gõ chữ ở trên, bản dịch và giọng đọc vẫn hoạt động bình thường. Dịch máy dùng kết nối internet — kiểm tra Wi-Fi/4G tại phòng họp trước khi đối tác tới.
+    </div>
+  </section>
+
+  <footer>Công cụ dịch trực tiếp miễn phí cho mọi cuộc họp, gặp gỡ và chuyến đi — với các điều khoản hợp đồng quan trọng, nên đối chiếu lại bằng văn bản song ngữ trước khi ký.</footer>
+</div>
+
+<!-- In-page TV presentation (fallback / dùng ngay trên laptop khi chưa kéo cửa sổ phụ sang TV) -->
+<div class="tv-overlay" id="tvOverlay" role="dialog" aria-label="Màn hình trình chiếu TV">
+  <header>
+    <h2 id="tvOverlayTitle">Dịch hai chiều · Tiếng Việt ↔ Tiếng Anh</h2>
+    <button type="button" class="tv-close" id="tvOverlayClose">✕ Thoát trình chiếu (Esc)</button>
+  </header>
+  <div class="tv-rows" id="tvRows">
+    <div class="tv-empty">Chưa có nội dung — bắt đầu nói ở màn điều khiển, hai cột dịch sẽ hiện tại đây với chữ lớn.</div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Data: phrases ---------- */
+  var PHRASES = [
+    {cat:"Chào hỏi", vi:"Xin chào, rất vui được gặp bạn."},
+    {cat:"Chào hỏi", vi:"Mời bạn ngồi. Bạn uống trà, cà phê hay nước lọc?"},
+    {cat:"Chào hỏi", vi:"Xin lỗi, tôi không nói được ngôn ngữ của bạn. Chúng ta trao đổi qua máy dịch, mong bạn nói chậm, từng câu ngắn."},
+    {cat:"Chào hỏi", vi:"Cảm ơn bạn đã dành thời gian đến gặp chúng tôi hôm nay."},
+    {cat:"Chào hỏi", vi:"Đây là danh thiếp của tôi, rất mong được giữ liên lạc."},
+    {cat:"Họp & làm việc", vi:"Chúng ta bắt đầu cuộc họp nhé. Nội dung chính hôm nay gồm ba phần."},
+    {cat:"Họp & làm việc", vi:"Bạn có thể nhắc lại ý vừa rồi chậm hơn một chút được không?"},
+    {cat:"Họp & làm việc", vi:"Chúng ta thống nhất các điểm này và ghi vào biên bản cuộc họp nhé."},
+    {cat:"Họp & làm việc", vi:"Tôi cần trao đổi lại với cấp trên trước khi xác nhận."},
+    {cat:"Họp & làm việc", vi:"Hẹn gặp lại bạn vào tuần tới. Tôi sẽ gửi tài liệu qua email ngay hôm nay."},
+    {cat:"Thương mại", vi:"Xin gửi báo giá chi tiết theo từng hạng mục."},
+    {cat:"Thương mại", vi:"Giá này đã bao gồm thuế chưa?"},
+    {cat:"Thương mại", vi:"Điều khoản thanh toán của bên bạn như thế nào?"},
+    {cat:"Thương mại", vi:"Thời gian giao hàng là bao lâu?"},
+    {cat:"Thương mại", vi:"Chúng tôi đề xuất ký biên bản ghi nhớ trước, hợp đồng chi tiết sẽ soạn sau."},
+    {cat:"Du lịch", vi:"Xin cho hỏi, đường đến sân bay đi lối nào?"},
+    {cat:"Du lịch", vi:"Tôi đã đặt phòng trước, đây là giấy xác nhận đặt phòng của tôi."},
+    {cat:"Du lịch", vi:"Món này có cay không? Tôi không ăn được cay."},
+    {cat:"Du lịch", vi:"Bạn có thể gọi giúp tôi một chiếc taxi được không?"},
+    {cat:"Hỗ trợ", vi:"Tôi cần gặp bác sĩ, bạn giúp tôi gọi cấp cứu được không?"},
+    {cat:"Hỗ trợ", vi:"Tôi bị mất hộ chiếu, trạm cảnh sát gần nhất ở đâu?"},
+    {cat:"Hỗ trợ", vi:"Xin nói chậm lại và viết ra giấy giúp tôi."},
+    {cat:"Hỗ trợ", vi:"Cảm ơn bạn rất nhiều vì đã giúp đỡ."}
+  ];
+
+  /* (Bảng thuật ngữ riêng theo ngành đã gỡ — công cụ nay dùng chung cho mọi lĩnh vực.) */
+
+  /* ---------- State ---------- */
+  var LANGS = {
+    vi:{ recog:"vi-VN", trans:"vi",    tts:"vi-VN", name:"Tiếng Việt" },
+    en:{ recog:"en-US", trans:"en",    tts:"en-US", name:"Tiếng Anh" },
+    zh:{ recog:"zh-CN", trans:"zh-CN", tts:"zh-CN", name:"Tiếng Trung" },
+    ja:{ recog:"ja-JP", trans:"ja",    tts:"ja-JP", name:"Tiếng Nhật" },
+    ko:{ recog:"ko-KR", trans:"ko",    tts:"ko-KR", name:"Tiếng Hàn" },
+    fr:{ recog:"fr-FR", trans:"fr",    tts:"fr-FR", name:"Tiếng Pháp" },
+    de:{ recog:"de-DE", trans:"de",    tts:"de-DE", name:"Tiếng Đức" },
+    es:{ recog:"es-ES", trans:"es",    tts:"es-ES", name:"Tiếng Tây Ban Nha" },
+    ru:{ recog:"ru-RU", trans:"ru",    tts:"ru-RU", name:"Tiếng Nga" },
+    th:{ recog:"th-TH", trans:"th",    tts:"th-TH", name:"Tiếng Thái" },
+    id:{ recog:"id-ID", trans:"id",    tts:"id-ID", name:"Tiếng Indonesia" },
+    ms:{ recog:"ms-MY", trans:"ms",    tts:"ms-MY", name:"Tiếng Mã Lai" },
+    hi:{ recog:"hi-IN", trans:"hi",    tts:"hi-IN", name:"Tiếng Hindi" },
+    ar:{ recog:"ar-SA", trans:"ar",    tts:"ar-SA", name:"Tiếng Ả Rập" },
+    pt:{ recog:"pt-BR", trans:"pt",    tts:"pt-BR", name:"Tiếng Bồ Đào Nha" },
+    it:{ recog:"it-IT", trans:"it",    tts:"it-IT", name:"Tiếng Ý" }
+  };
+  var state = { pair:"en", meLang:"vi", face:false, autoSpeak:true, entries:[], mode:"bi" };
+
+  /* ---------- Elements ---------- */
+  function $(id){ return document.getElementById(id); }
+  var convo=$("convo"), statusbar=$("statusbar"),
+      statusText=$("statusText"), interimText=$("interimText"),
+      startBtn=$("startBtn"), listenInd=$("listenInd"), listenWho=$("listenWho"), toast=$("toast"),
+      listVi=$("listVi"), listPartner=$("listPartner"),
+      emptyVi=$("emptyVi"), emptyPartner=$("emptyPartner");
+
+  var toastTimer=null;
+  function showToast(msg){
+    toast.textContent=msg; toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){ toast.classList.remove("show"); },2600);
+  }
+  function setStatus(msg, listening){
+    statusText.textContent=msg;
+    statusbar.classList.toggle("listening", !!listening);
+    if(!listening) interimText.textContent="";
+  }
+
+  /* ---------- Speech synthesis ---------- */
+  function pickVoice(langPrefix){
+    try{
+      var voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+      var exact=null, pref=null;
+      for(var i=0;i<voices.length;i++){
+        var v=voices[i];
+        if(v.lang && v.lang.toLowerCase()===langPrefix.toLowerCase()){ exact=v; break; }
+        if(v.lang && v.lang.toLowerCase().indexOf(langPrefix.split("-")[0])===0 && !pref) pref=v;
+      }
+      return exact||pref;
+    }catch(e){ return null; }
+  }
+  if("speechSynthesis" in window){ speechSynthesis.onvoiceschanged=function(){}; }
+
+  function speak(text, lang, doneCb){
+    if(!("speechSynthesis" in window)){ showToast("Thiết bị này không hỗ trợ đọc thành tiếng."); if(doneCb) doneCb(); return; }
+    try{
+      speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang=lang; u.rate=0.95;
+      var v=pickVoice(lang); if(v) u.voice=v;
+      if(doneCb){
+        var fired=false;
+        var finish=function(){ if(!fired){ fired=true; doneCb(); } };
+        u.onend=finish; u.onerror=finish;
+        // Safety net: some browsers never fire onend for long text
+        setTimeout(finish, 2500 + text.length*110);
+      }
+      speechSynthesis.speak(u);
+    }catch(e){ showToast("Không đọc được bản dịch trên thiết bị này."); if(doneCb) doneCb(); }
+  }
+
+  /* ---------- Translation: Google Dịch làm máy chính, MyMemory dự phòng ----------
+     Cả hai đều miễn phí, không cần API key, gọi thẳng từ trình duyệt nên chạy được
+     trên mọi host tĩnh (GitHub Pages / Netlify). Mỗi câu: thử Google trước — chất
+     lượng tốt hơn hẳn; Google lỗi / bị chặn / trả rỗng thì tự chuyển sang MyMemory.
+     Câu dài được cắt theo ranh giới câu (tối đa ~450 ký tự mỗi đoạn) vì MyMemory
+     giới hạn độ dài truy vấn và URL của Google cũng có giới hạn. */
+  function googleTranslate(text, from, to){
+    var url="https://translate.googleapis.com/translate_a/single?client=gtx&sl="+encodeURIComponent(from)+"&tl="+encodeURIComponent(to)+"&dt=t&q="+encodeURIComponent(text);
+    return fetch(url).then(function(r){
+      if(!r.ok) throw new Error("http "+r.status);
+      return r.json();
+    }).then(function(d){
+      if(!d || !d[0]) throw new Error("empty");
+      var out="";
+      for(var i=0;i<d[0].length;i++){ if(d[0][i] && d[0][i][0]) out+=d[0][i][0]; }
+      if(!out.trim()) throw new Error("empty");
+      return out;
+    });
+  }
+  function myMemoryTranslate(text, from, to){
+    var url="https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+"&langpair="+encodeURIComponent(from+"|"+to);
+    return fetch(url).then(function(r){ return r.json(); }).then(function(d){
+      var t = d && d.responseData && d.responseData.translatedText;
+      if(!t) throw new Error("empty");
+      // MyMemory báo hết hạn mức bằng câu cảnh báo thay vì lỗi HTTP — coi như lỗi để báo người dùng
+      if(/MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID EMAIL|NO QUERY SPECIFIED/i.test(t)) throw new Error("quota");
+      return t;
+    });
+  }
+  function splitChunks(text, max){
+    if(text.length<=max) return [text];
+    var parts=text.match(/[^.!?…。！？;；\n]+[.!?…。！？;；]*\s*/g) || [text];
+    var chunks=[], cur="";
+    parts.forEach(function(p){
+      while(p.length>max){
+        if(cur){ chunks.push(cur); cur=""; }
+        chunks.push(p.slice(0,max)); p=p.slice(max);
+      }
+      if(cur && (cur+p).length>max){ chunks.push(cur); cur=p; }
+      else cur+=p;
+    });
+    if(cur) chunks.push(cur);
+    return chunks.filter(function(c){ return c.trim(); });
+  }
+  function translateChunk(text, from, to){
+    return googleTranslate(text, from, to).catch(function(){
+      return myMemoryTranslate(text, from, to);
+    });
+  }
+  function translate(text, from, to){
+    if(from===to) return Promise.resolve(text);
+    var chunks=splitChunks(text, 450);
+    var results=new Array(chunks.length);
+    var chain=Promise.resolve();
+    chunks.forEach(function(c, i){
+      chain=chain.then(function(){
+        return translateChunk(c, from, to).then(function(t){ results[i]=t; });
+      });
+    });
+    return chain.then(function(){ return results.join(""); });
+  }
+
+  /* ---------- Conversation rendering ---------- */
+  function nowTime(){
+    var d=new Date();
+    return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});
+  }
+  function entryTexts(e){
+    // Returns {vi, partner} display texts for an entry
+    if(e.who==="me") return { vi:e.orig, partner:e.trans };
+    return { vi:e.trans, partner:e.orig };
+  }
+  function addEntry(who, orig, trans, transLang, pinyin){
+    if(emptyVi) emptyVi.style.display="none";
+    if(emptyPartner) emptyPartner.style.display="none";
+    var e={ who:who, orig:orig, trans:trans, transLang:transLang, pinyin:pinyin||null, time:nowTime() };
+    state.entries.push(e);
+    renderEntry(e, trans==="Đang dịch…");
+    syncDisplay();
+    return e;
+  }
+  function makePanelItem(e, side, pending){
+    var t=entryTexts(e);
+    var isTransSide = (side==="vi" && e.who==="partner") || (side==="partner" && e.who==="me");
+    var text = side==="vi" ? t.vi : t.partner;
+    var div=document.createElement("div");
+    div.className="pitem"+(pending && isTransSide ? " pending":"");
+    var sideLang = side==="vi" ? state.meLang : state.pair;
+    var textHtml = (sideLang==="zh"||sideLang==="ja"||sideLang==="ko")
+      ? '<span class="zh">'+esc(text)+'</span>' : esc(text);
+    var html='<div class="ptime">'+e.time+(e.who===(side==="vi"?"me":"partner") ? " · nói gốc" : " · bản dịch")+'</div>'+
+      '<div class="ptext">'+textHtml+'</div>';
+    if(sideLang==="zh" && e.pinyin) html+='<div class="pinyin">'+esc(e.pinyin)+'</div>';
+    if(isTransSide && !pending){
+      html+='<div class="pactions">'+
+        '<button type="button" class="icon-btn" title="Đọc lại bản dịch" aria-label="Đọc lại bản dịch">🔊</button>'+
+        '<button type="button" class="icon-btn" title="Sao chép bản dịch" aria-label="Sao chép bản dịch">⧉</button></div>';
+    }
+    div.innerHTML=html;
+    if(isTransSide && !pending){
+      var btns=div.querySelectorAll(".icon-btn");
+      btns[0].addEventListener("click",function(){ speak(e.trans, e.transLang); });
+      btns[1].addEventListener("click",function(){
+        if(navigator.clipboard){ navigator.clipboard.writeText(e.trans).then(function(){ showToast("Đã sao chép bản dịch."); }); }
+      });
+    }
+    div.addEventListener("mouseenter",function(){
+      if(e._viEl) e._viEl.classList.add("linked");
+      if(e._pEl) e._pEl.classList.add("linked");
+    });
+    div.addEventListener("mouseleave",function(){
+      if(e._viEl) e._viEl.classList.remove("linked");
+      if(e._pEl) e._pEl.classList.remove("linked");
+    });
+    return div;
+  }
+  function renderEntry(e, pending){
+    e._viEl=makePanelItem(e,"vi",pending);
+    e._pEl=makePanelItem(e,"partner",pending);
+    listVi.appendChild(e._viEl);
+    listPartner.appendChild(e._pEl);
+    listVi.scrollTop=listVi.scrollHeight;
+    listPartner.scrollTop=listPartner.scrollHeight;
+  }
+  function refreshEntry(e){
+    // Rebuild both panel items after translation arrives
+    var viNew=makePanelItem(e,"vi",false), pNew=makePanelItem(e,"partner",false);
+    if(e._viEl && e._viEl.parentNode) e._viEl.parentNode.replaceChild(viNew, e._viEl);
+    if(e._pEl && e._pEl.parentNode) e._pEl.parentNode.replaceChild(pNew, e._pEl);
+    e._viEl=viNew; e._pEl=pNew;
+    listVi.scrollTop=listVi.scrollHeight;
+    listPartner.scrollTop=listPartner.scrollHeight;
+    syncDisplay();
+  }
+  function applyFaceMode(){
+    convo.classList.toggle("flip-partner", state.face);
+  }
+
+  /* ---------- Live interim (đang nghe dở câu) ---------- */
+  var liveInterim={ who:null, text:"" };
+  var liveEls={ vi:null, partner:null };
+  function clearLiveInterim(){
+    liveInterim={ who:null, text:"" };
+    ["vi","partner"].forEach(function(side){
+      if(liveEls[side] && liveEls[side].parentNode) liveEls[side].parentNode.removeChild(liveEls[side]);
+      liveEls[side]=null;
+    });
+    syncDisplay();
+  }
+  function showLiveInterim(who, text){
+    liveInterim={ who:who, text:text };
+    if(emptyVi) emptyVi.style.display="none";
+    if(emptyPartner) emptyPartner.style.display="none";
+    ["vi","partner"].forEach(function(side){
+      var isOriginSide = (side==="vi" && who==="me") || (side==="partner" && who==="partner");
+      if(!isOriginSide){
+        if(liveEls[side] && liveEls[side].parentNode) liveEls[side].parentNode.removeChild(liveEls[side]);
+        liveEls[side]=null;
+        return;
+      }
+      if(!liveEls[side]){
+        var d=document.createElement("div");
+        d.className="pitem live";
+        d.innerHTML='<div class="ptime">● Đang nghe…</div><div class="ptext"></div>';
+        (side==="vi" ? listVi : listPartner).appendChild(d);
+        liveEls[side]=d;
+      }
+      var tx=liveEls[side].querySelector(".ptext");
+      if((side==="vi" && state.meLang==="zh") || (side==="partner" && state.pair==="zh")) tx.innerHTML='<span class="zh">'+esc(text)+'</span>';
+      else tx.textContent=text;
+      var list = side==="vi" ? listVi : listPartner;
+      list.scrollTop=list.scrollHeight;
+    });
+    syncDisplay();
+  }
+
+  function handleUtterance(who, text, doneCb){
+    text=(text||"").trim();
+    if(!text){ if(doneCb) doneCb(); return; }
+    var L=LANGS[state.pair], M=LANGS[state.meLang];
+    var from = who==="me" ? M.trans : L.trans;
+    var to   = who==="me" ? L.trans : M.trans;
+    var toLang = who==="me" ? L.tts : M.tts;
+    setStatus("Đang dịch…");
+    var e=addEntry(who, text, "Đang dịch…", toLang);
+    translate(text, from, to).then(function(t){
+      e.trans=t;
+      refreshEntry(e);
+      if(state.autoSpeak){
+        setStatus("Đang đọc bản dịch… (tạm ngưng nghe để loa không lọt vào micro)");
+        speak(t, toLang, function(){ if(doneCb) doneCb(); });
+      } else {
+        setStatus("Đã dịch xong.");
+        if(doneCb) doneCb();
+      }
+    }).catch(function(){
+      e.trans="(Không dịch được — kiểm tra kết nối mạng rồi thử lại)";
+      refreshEntry(e);
+      setStatus("Dịch thất bại. Kiểm tra Wi-Fi/4G — máy vẫn đang nghe câu tiếp theo.");
+      showToast("Không kết nối được máy dịch. Kiểm tra mạng rồi thử lại.");
+      if(doneCb) doneCb();
+    });
+  }
+
+  /* ---------- Realtime session: bấm BẮT ĐẦU một lần, máy tự nghe liên tục ----------
+     Nhận giọng nói của trình duyệt chỉ nghe được 1 ngôn ngữ tại một thời điểm, nên phiên
+     chạy theo lượt: nghe xong một câu → dịch + đọc → tự chuyển sang nghe phía còn lại.
+     Nếu lượt đang nghe im lặng (phía kia nói trước), máy tự đổi lượt và nghe tiếp. */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  /* Nhận diện điện thoại — luồng chạy trên điện thoại khác hẳn laptop, và bản cũ
+     mang nguyên luồng laptop sang nên "không chạy" trên điện thoại:
+     (1) cửa sổ phụ TV chiếm màn hình → trang điều khiển bị đẩy xuống nền → mobile
+         ngắt micro/nhận giọng ngay lập tức;
+     (2) chế độ nghe liên tục (continuous=true) trên Chrome Android / Safari iOS
+         rất hay tự ngắt kèm lỗi, phải nghe từng câu rồi tự khởi động lại;
+     (3) tắt màn hình / chuyển ứng dụng là micro bị hệ điều hành cắt — cần giữ
+         sáng màn hình (Wake Lock) và tự nghe lại khi người dùng quay lại trang. */
+  var uaStr = navigator.userAgent || "";
+  var isIOSDev = /iPhone|iPad|iPod/i.test(uaStr) || (navigator.platform === "MacIntel" && (navigator.maxTouchPoints || 0) > 1);
+  var isPhone = isIOSDev || /Android/i.test(uaStr) ||
+    ((navigator.maxTouchPoints || 0) > 0 && Math.min(window.screen ? screen.width : 9999, window.screen ? screen.height : 9999) < 900);
+  var session = { active:false, expect:"me", recog:null, phase:"idle", restartTimer:null, gen:0, errStreak:0, lastErr:null };
+
+  function otherWho(w){ return w==="me" ? "partner" : "me"; }
+  function whoListenLabel(w){
+    return w==="me" ? LANGS[state.meLang].name+" (phía tôi)" : LANGS[state.pair].name+" (đối tác)";
+  }
+  function updateStartUI(){
+    if(session.active){
+      startBtn.classList.add("live");
+      startBtn.querySelector("b").textContent="⏹ DỪNG PHIÊN DỊCH";
+      startBtn.querySelector("span").textContent="Phiên đang chạy — bấm để dừng nghe";
+      listenInd.classList.add("show");
+      listenWho.textContent=whoListenLabel(session.expect);
+    } else {
+      startBtn.classList.remove("live");
+      startBtn.querySelector("b").textContent="▶ BẮT ĐẦU PHIÊN DỊCH";
+      startBtn.querySelector("span").textContent = isPhone
+        ? "Bấm một lần — máy tự nghe, tự dịch ngay trên điện thoại này"
+        : "Bấm một lần — máy tự nghe, tự dịch, tự hiện lên TV / máy chiếu";
+      listenInd.classList.remove("show");
+    }
+  }
+  function startListening(){
+    if(!session.active || session.phase==="listening" || session.phase==="busy") return;
+    if(!SR) return;
+    if(document.hidden){ scheduleRestart(1000); return; } // trang đang ở nền (điện thoại tắt màn hình / chuyển tab): chờ quay lại rồi nghe
+    var who=session.expect;
+    var gen=session.gen;
+    // Dùng lại MỘT thực thể nhận giọng cho cả phiên: không tạo mới theo từng
+    // câu / từng lượt nghe — khi đổi lượt ngôn ngữ chỉ đổi r.lang rồi start()
+    // lại chính thực thể này, trong lúc stream micro vẫn được giữ sống, nên
+    // Chrome không hiện lại hộp hỏi quyền micro giữa phiên.
+    var r=session.recog;
+    if(!r){
+      try{ r=new SR(); }catch(e){ scheduleRestart(600); return; }
+      session.recog=r;
+    }
+    r.lang = who==="me" ? LANGS[state.meLang].recog : LANGS[state.pair].recog;
+    r.interimResults=true; r.maxAlternatives=1;
+    // Điện thoại: continuous=true trên Chrome Android / Safari iOS hay tự ngắt kèm lỗi
+    // network/aborted — nghe từng câu (continuous=false), onend sẽ tự khởi động lượt nghe tiếp.
+    r.continuous = !isPhone;
+    session.recog=r; session.phase="listening";
+    updateStartUI();
+    setStatus("Đang nghe "+whoListenLabel(who)+"… cứ nói tự nhiên, nói xong dừng một nhịp, máy tự dịch và chuyển lượt.", true);
+    var finalText="", gotFinal=false, errorKind=null;
+    r.onresult=function(ev){
+      if(gen!==session.gen || session.phase!=="listening") return;
+      var interim="";
+      for(var i=ev.resultIndex;i<ev.results.length;i++){
+        var res=ev.results[i];
+        if(res.isFinal) finalText+=res[0].transcript;
+        else interim+=res[0].transcript;
+      }
+      if(interim) showLiveInterim(who, interim);
+      if(interim || finalText.trim()) session.errStreak=0; // nhận giọng đang chạy thật — xoá đếm lỗi
+      interimText.textContent = interim ? "“"+interim+"”" : "";
+      if(finalText.trim()){
+        gotFinal=true;
+        var t=finalText; finalText="";
+        session.phase="busy";
+        try{ r.stop(); }catch(e){}
+        clearLiveInterim();
+        interimText.textContent="";
+        // Sau câu này: tự chuyển lượt sang phía còn lại (chế độ một chiều thì giữ nguyên phía đối tác)
+        var nextWho = state.mode==="one" ? "partner" : otherWho(who);
+        handleUtterance(who, t, function(){
+          if(!session.active) return;
+          session.expect=nextWho;
+          session.phase="idle";
+          updateStartUI();
+          startListening();
+        });
+      }
+    };
+    r.onerror=function(ev){
+      if(gen!==session.gen) return;
+      errorKind=ev.error;
+      session.lastErr=ev.error;
+      if(ev.error==="not-allowed" || ev.error==="service-not-allowed"){
+        stopSession();
+        setStatus(isEmbedded
+          ? "Micro đã được cho phép nhưng dịch vụ nhận giọng nói vẫn bị khung nhúng của ứng dụng chặn (lỗi "+ev.error+") — đây là lý do “đã cho phép mà không chạy được”. Hãy mở đường link của trang trực tiếp bằng Chrome trên laptop / điện thoại (không mở trong khung ứng dụng), rồi bấm BẮT ĐẦU lại."
+          : "Chưa được cấp quyền micro. Xem mục “Micro của thiết bị” phía trên nút BẮT ĐẦU để mở khoá micro (biểu tượng ổ khoá trên thanh địa chỉ → Micro → Cho phép), rồi bấm BẮT ĐẦU lại.");
+        showToast("Dịch vụ nhận giọng nói đang bị chặn — xem hướng dẫn ở dòng trạng thái.");
+      } else if(ev.error==="audio-capture"){
+        stopSession();
+        setStatus("Không tìm thấy micro. Kiểm tra micro của laptop rồi bấm BẮT ĐẦU lại.");
+        showToast("Không tìm thấy micro trên máy.");
+      } else if(ev.error==="network" || ev.error==="language-not-supported"){
+        // Trước đây lỗi này bị nuốt im lặng: phiên cứ tự khởi động lại và hiện “Đang nghe…”
+        // mãi mà không phiên âm được — nay đếm lỗi, quá 3 lần liên tiếp thì dừng và báo rõ.
+        session.errStreak++;
+      }
+    };
+    r.onend=function(){
+      if(gen!==session.gen) return;
+      // Giữ nguyên session.recog (không huỷ thực thể) để lượt nghe sau dùng lại.
+      if(!session.active) return;
+      if(session.phase==="busy") return; // đang dịch/đọc — luồng dịch xong sẽ tự nghe tiếp
+      if(session.phase==="waitend"){
+        // Lượt start() trước gọi khi thực thể cũ chưa kịp kết thúc: nay đã kết
+        // thúc thật, nghe lại ngay bằng cùng thực thể — không tính là im lặng,
+        // không đổi lượt.
+        session.phase="idle";
+        clearTimeout(session.restartTimer);
+        startListening();
+        return;
+      }
+      session.phase="idle";
+      statusbar.classList.remove("listening");
+      if(!gotFinal && !errorKind){
+        // Im lặng hết một chu kỳ nghe mà chưa có câu nào: có thể phía kia đang nói trước — tự đổi lượt
+        if(state.mode!=="one") session.expect=otherWho(session.expect);
+        clearLiveInterim();
+      }
+      if(errorKind==="no-speech" && state.mode!=="one"){
+        session.expect=otherWho(session.expect);
+        clearLiveInterim();
+      }
+      if(session.errStreak>=3){
+        var ek=session.lastErr;
+        stopSession();
+        if(ek==="network"){
+          setStatus("Micro đã được cấp quyền, nhưng máy nhận giọng nói không kết nối được tới máy chủ nhận giọng của Chrome (lỗi “network”) nên không phiên âm ra chữ được. Kiểm tra Wi-Fi/4G tại phòng họp, tắt VPN/proxy nếu đang bật, rồi bấm BẮT ĐẦU lại."+(isEmbedded ? " Nếu vẫn lỗi, mở trang trực tiếp bằng Chrome ngoài ứng dụng — khung nhúng cũng có thể chặn kết nối này." : "")+" Trong lúc chờ, dùng ô gõ chữ bên dưới — dịch và đọc vẫn chạy bình thường.");
+        } else {
+          setStatus("Micro đã được cấp quyền, nhưng ngôn ngữ nhận giọng hiện tại không được dịch vụ nhận giọng hỗ trợ (lỗi “"+ek+"”). Thử đổi cặp ngôn ngữ ở trên, hoặc mở trang trực tiếp bằng Chrome trên laptop rồi bấm BẮT ĐẦU lại. Trong lúc chờ, dùng ô gõ chữ bên dưới — dịch và đọc vẫn chạy bình thường.");
+        }
+        showToast("Nhận giọng nói đang lỗi liên tục — đã dừng phiên, xem dòng trạng thái để biết nguyên nhân.");
+        return;
+      }
+      updateStartUI();
+      scheduleRestart(session.errStreak ? 900 : 300);
+    };
+    try{ r.start(); }catch(e){
+      // Thực thể cũ chưa kết thúc hẳn (start quá sớm sau stop/abort): chờ onend
+      // của chính nó rồi nghe lại, kèm hẹn giờ dự phòng — không tạo thực thể mới.
+      session.phase="waitend"; scheduleRestart(900);
+    }
+  }
+  function scheduleRestart(ms){
+    if(!session.active) return;
+    clearTimeout(session.restartTimer);
+    session.restartTimer=setTimeout(function(){ startListening(); }, ms);
+  }
+  function haltRecog(){
+    session.gen++;
+    clearTimeout(session.restartTimer);
+    // Chỉ abort lượt nghe hiện tại, GIỮ LẠI thực thể nhận giọng để dùng tiếp
+    // cho lượt sau — không tạo mới, không xin lại quyền micro.
+    if(session.recog){ try{ session.recog.abort(); }catch(e){} }
+    session.phase="idle";
+    statusbar.classList.remove("listening");
+    interimText.textContent="";
+    clearLiveInterim();
+  }
+  /* ---------- Micro: xin quyền tường minh + kiểm tra mức thu ----------
+     SpeechRecognition tự nó nhiều khi KHÔNG bật hộp hỏi quyền micro — nhất là khi
+     trang mở trong khung nhúng của ứng dụng, hoặc quyền đã bị chặn từ trước — nên
+     người dùng không thấy trình duyệt hỏi gì. Vì vậy xin quyền micro tường minh
+     bằng getUserMedia trước (đây là bước khiến trình duyệt hiện hộp hỏi), kèm
+     thanh đo mức tiếng để kiểm chứng micro có thu thật hay không. */
+  var micPanel=$("micPanel"), micStateEl=$("micState"), micMsg=$("micMsg"),
+      micMeterFill=$("micMeterFill"), micTestBtn=$("micTestBtn");
+  var mic={ granted:false, stream:null, ctx:null, raf:null, asking:null };
+  var isEmbedded=false;
+  try{ isEmbedded = window.self!==window.top; }catch(e){ isEmbedded=true; }
+  if(isEmbedded) $("micEmbedNote").style.display="";
+  if(isPhone){
+    $("micPhoneNote").style.display="";
+    startBtn.querySelector("span").textContent="Bấm một lần — máy tự nghe, tự dịch ngay trên điện thoại này";
+  }
+  function setMicState(kind,label){
+    micStateEl.className="mic-state"+(kind ? " "+kind : "");
+    micStateEl.textContent=label;
+  }
+  /* Stream micro được GIỮ SỐNG suốt phiên dịch: chỉ tắt thanh đo (meter),
+     TUYỆT ĐỐI không stop() track giữa phiên — stop track khiến Chrome hiểu
+     quyền micro đã được nhả ra và hiện lại hộp hỏi quyền ở lần nghe kế tiếp,
+     nhất là khi mở file local (file://) và mới chọn “Cho phép lần này”.
+     Track chỉ được tắt khi người dùng bấm DỪNG phiên (releaseMic). */
+  function micStreamLive(){
+    if(!mic.stream) return false;
+    var tracks=[];
+    try{ tracks=mic.stream.getAudioTracks ? mic.stream.getAudioTracks() : mic.stream.getTracks(); }catch(e){}
+    for(var i=0;i<tracks.length;i++){ if(tracks[i].readyState==="live") return true; }
+    return false;
+  }
+  function stopMicMeter(){
+    if(mic.raf){ cancelAnimationFrame(mic.raf); mic.raf=null; }
+    if(mic.ctx){ try{ mic.ctx.close(); }catch(e){} mic.ctx=null; }
+    if(micMeterFill) micMeterFill.style.width="0%";
+  }
+  function releaseMic(){
+    stopMicMeter();
+    if(mic.stream){ mic.stream.getTracks().forEach(function(t){ try{ t.stop(); }catch(e){} }); mic.stream=null; }
+  }
+  function runMicMeter(stream){
+    stopMicMeter();
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return;
+      mic.ctx=new AC();
+      var src=mic.ctx.createMediaStreamSource(stream);
+      var an=mic.ctx.createAnalyser(); an.fftSize=512;
+      src.connect(an);
+      var data=new Uint8Array(an.fftSize);
+      var tick=function(){
+        an.getByteTimeDomainData(data);
+        var peak=0;
+        for(var i=0;i<data.length;i++){ var v=Math.abs(data[i]-128)/128; if(v>peak) peak=v; }
+        micMeterFill.style.width=Math.min(100, Math.round(peak*170))+"%";
+        mic.raf=requestAnimationFrame(tick);
+      };
+      tick();
+    }catch(e){}
+  }
+  /* Xin quyền micro ĐÚNG MỘT LẦN cho cả phiên: nếu stream đã cấp quyền còn
+     đang sống thì dùng lại ngay, không gọi getUserMedia lần nữa — gọi lại là
+     Chrome hiện lại hộp hỏi quyền, gây cảm giác “hỏi quyền suốt”. */
+  function ensureMic(withMeter, cb){
+    if(mic.granted && micStreamLive()){
+      setMicState("ok","Đã cấp quyền ✓");
+      micPanel.classList.remove("alert");
+      if(withMeter){
+        micMsg.textContent="Micro đã được cấp quyền sẵn và đang được giữ cho phiên dịch — nói thử vài tiếng, thanh đo nhảy theo là micro tốt. Trang không hỏi lại quyền nữa.";
+        runMicMeter(mic.stream);
+        setTimeout(stopMicMeter, 6000);
+      }
+      if(cb) cb(true);
+      return;
+    }
+    if(mic.asking){ mic.asking.then(function(ok){ if(cb) cb(ok); }); return; }
+    if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){
+      setMicState("bad","Trình duyệt không hỗ trợ micro");
+      micMsg.innerHTML="Trình duyệt hiện tại không cho trang web dùng micro. Hãy mở trang bằng <strong>Chrome</strong> trên laptop hoặc điện thoại — Chrome sẽ hiện hộp hỏi quyền micro khi bấm BẮT ĐẦU.";
+      micPanel.classList.add("alert");
+      if(cb) cb(false);
+      return;
+    }
+    setMicState("","Đang chờ bạn cho phép…");
+    micMsg.textContent="Trình duyệt đang hiện hộp hỏi quyền micro — hãy chọn “Cho phép mỗi khi truy cập trang web” (đừng chọn “Cho phép lần này”) để Chrome không hỏi lại. Đây là lần hỏi duy nhất: trang giữ micro suốt phiên dịch.";
+    mic.asking=navigator.mediaDevices.getUserMedia({ audio:true }).then(function(stream){
+      mic.granted=true;
+      mic.stream=stream; // giữ stream này suốt phiên — không stop() track ở đây
+      setMicState("ok","Đã cấp quyền ✓");
+      micPanel.classList.remove("alert");
+      if(withMeter){
+        micMsg.textContent="Micro đã được cấp quyền và đang thu tiếng — nói thử vài tiếng, thanh đo phía trên nhảy theo là micro tốt. Thanh đo tự tắt sau vài giây nhưng micro vẫn được giữ cho cả phiên dịch: máy không hỏi lại quyền khi đổi lượt nói, đổi ngôn ngữ hay khi đọc bản dịch.";
+        runMicMeter(stream);
+        setTimeout(stopMicMeter, 6000);
+      } else {
+        micMsg.textContent="Micro đã được cấp quyền và được giữ suốt phiên — máy nghe qua micro này, không hỏi lại quyền khi đổi lượt nói, đổi ngôn ngữ hay khi đọc bản dịch.";
+      }
+      return true;
+    }).catch(function(err){
+      mic.granted=false;
+      var name=err && err.name ? err.name : "";
+      micPanel.classList.add("alert");
+      if(name==="NotFoundError" || name==="OverconstrainedError"){
+        setMicState("bad","Không tìm thấy micro");
+        micMsg.textContent="Thiết bị chưa có micro khả dụng, hoặc micro đang bị ứng dụng khác chiếm. Kiểm tra micro của laptop / tai nghe rồi bấm kiểm tra lại.";
+      } else {
+        setMicState("bad","Micro đang bị chặn");
+        micMsg.innerHTML="Trình duyệt <strong>không hiện hộp hỏi</strong>, hoặc quyền micro đang bị chặn cho trang này. Mở hướng dẫn “Không thấy hộp hỏi quyền micro?” ngay bên dưới để mở khoá trên laptop / điện thoại, rồi bấm kiểm tra lại."+(isEmbedded ? " Lưu ý: trang đang mở trong khung nhúng của ứng dụng — hãy mở link trang trực tiếp bằng Chrome thì hộp hỏi quyền micro mới hiện." : "");
+      }
+      return false;
+    });
+    mic.asking.then(function(ok){ mic.asking=null; if(cb) cb(ok); });
+  }
+  micTestBtn.addEventListener("click",function(){ ensureMic(true); });
+
+  /* ---------- Kiểm tra nhận giọng nói: test độc lập, báo đúng mã lỗi ----------
+     Micro thu được tiếng (bước trên) KHÔNG có nghĩa là nhận giọng chạy được:
+     dịch vụ nhận giọng của Chrome còn có thể lỗi network / bị khung nhúng chặn /
+     không hỗ trợ. Test này chạy thử 1 lượt nghe bằng ngôn ngữ phía tôi và hiện kết quả thật. */
+  var srTestBtn=$("srTestBtn"), srTestMsg=$("srTestMsg");
+  function srErrExplain(code){
+    switch(code){
+      case "not-allowed":
+      case "service-not-allowed":
+        return isEmbedded
+          ? "Dịch vụ nhận giọng bị khung nhúng của ứng dụng chặn, dù micro đã được cho phép. Cách khắc phục: mở đường link của trang trực tiếp bằng Chrome trên laptop / điện thoại (không mở trong khung ứng dụng) rồi thử lại."
+          : "Quyền micro cho nhận giọng đang bị chặn. Bấm biểu tượng ổ khoá trên thanh địa chỉ → Micro → Cho phép, tải lại trang rồi thử lại.";
+      case "network":
+        return "Không kết nối được tới máy chủ nhận giọng của Chrome. Kiểm tra Wi-Fi/4G, tắt VPN/proxy nếu đang bật, rồi thử lại.";
+      case "audio-capture":
+        return "Không thu được tiếng từ micro nào. Kiểm tra micro của laptop / tai nghe đang cắm, và đóng ứng dụng khác đang chiếm micro.";
+      case "language-not-supported":
+        return "Dịch vụ nhận giọng không hỗ trợ ngôn ngữ này trên thiết bị hiện tại. Mở trang bằng Chrome trên laptop để nhận giọng đầy đủ.";
+      case "no-speech":
+        return "Micro có mở nhưng không nghe thấy tiếng nói nào trong lúc test — nói to hơn, gần micro hơn (20–30 cm) rồi thử lại.";
+      case "aborted":
+        return "Lượt nghe bị ngắt giữa chừng (thường do một lượt nghe khác đang chạy). Dừng phiên dịch nếu đang chạy rồi thử lại.";
+      default:
+        return "Thử mở trang trực tiếp bằng Chrome trên laptop rồi kiểm tra lại.";
+    }
+  }
+  if(srTestBtn){
+    srTestBtn.addEventListener("click",function(){
+      srTestMsg.style.display="";
+      if(!SR){
+        srTestMsg.innerHTML="<strong>Kết quả test:</strong> trình duyệt hiện tại <strong>không có dịch vụ nhận giọng nói</strong> nên nói trực tiếp không chạy được — đây không phải lỗi quyền micro. Mở trang bằng <strong>Chrome trên laptop / Android</strong> để nói trực tiếp; trên trình duyệt này bạn vẫn gõ chữ để dịch &amp; nghe đọc được.";
+        return;
+      }
+      if(session.active){
+        srTestMsg.innerHTML="<strong>Kết quả test:</strong> phiên dịch đang chạy — bấm <strong>DỪNG PHIÊN DỊCH</strong> trước rồi mới kiểm tra nhận giọng, để hai lượt nghe không tranh micro.";
+        return;
+      }
+      srTestBtn.disabled=true;
+      srTestMsg.textContent="Đang nghe thử tối đa 8 giây — nói một câu bằng "+LANGS[state.meLang].name+" bất kỳ ngay bây giờ…";
+      var heard="", errCode=null, done=false;
+      var r;
+      try{ r=new SR(); }catch(e){
+        srTestBtn.disabled=false;
+        srTestMsg.innerHTML="<strong>Kết quả test:</strong> không khởi động được dịch vụ nhận giọng trên trình duyệt này. Mở trang bằng Chrome trên laptop rồi thử lại.";
+        return;
+      }
+      r.lang=LANGS[state.meLang].recog; r.interimResults=true; r.continuous=false; r.maxAlternatives=1;
+      var finish=function(){
+        if(done) return; done=true;
+        srTestBtn.disabled=false;
+        if(heard){
+          srTestMsg.innerHTML="<strong>Kết quả test: nhận giọng CHẠY TỐT ✓</strong> — máy nghe được: “"+esc(heard)+"”. Cứ bấm BẮT ĐẦU PHIÊN DỊCH để dịch trực tiếp.";
+        } else if(errCode){
+          srTestMsg.innerHTML="<strong>Kết quả test: nhận giọng KHÔNG chạy</strong> — lỗi “"+esc(errCode)+"”. "+esc(srErrExplain(errCode));
+        } else {
+          srTestMsg.innerHTML="<strong>Kết quả test:</strong> hết lượt nghe mà không nhận được câu nào. "+esc(srErrExplain("no-speech"));
+        }
+      };
+      r.onresult=function(ev){
+        var t="";
+        for(var i=0;i<ev.results.length;i++) t+=ev.results[i][0].transcript;
+        if(t) heard=t;
+        srTestMsg.textContent="Đang nghe thử… máy đang nghe được: “"+t+"”";
+      };
+      r.onerror=function(ev){ errCode=ev.error; };
+      r.onend=function(){ finish(); };
+      try{ r.start(); }catch(e){ errCode="aborted"; finish(); return; }
+      setTimeout(function(){ try{ r.stop(); }catch(e){} finish(); }, 9000);
+    });
+  }
+  if(navigator.permissions && navigator.permissions.query){
+    try{
+      navigator.permissions.query({ name:"microphone" }).then(function(p){
+        function apply(){
+          if(p.state==="granted"){ mic.granted=true; setMicState("ok","Đã cấp quyền ✓"); micMsg.textContent="Micro đã được cấp quyền sẵn cho trang này — bấm BẮT ĐẦU là máy nghe ngay, không cần hỏi lại."; }
+          else if(p.state==="denied"){ setMicState("bad","Micro đang bị chặn"); }
+        }
+        apply();
+        p.onchange=apply;
+      }).catch(function(){});
+    }catch(e){}
+  }
+
+  /* Giữ sáng màn hình điện thoại trong lúc họp (Wake Lock): màn hình tắt là
+     hệ điều hành ngắt micro ngay, phiên dịch dừng theo. */
+  var wakeLock=null;
+  function requestWakeLock(){
+    if(!isPhone || !("wakeLock" in navigator)) return;
+    try{
+      navigator.wakeLock.request("screen").then(function(wl){ wakeLock=wl; }).catch(function(){});
+    }catch(e){}
+  }
+  function releaseWakeLock(){
+    if(wakeLock){ try{ wakeLock.release(); }catch(e){} wakeLock=null; }
+  }
+  // Điện thoại ngắt nhận giọng khi trang bị đẩy xuống nền — quay lại trang thì tự nghe tiếp
+  document.addEventListener("visibilitychange", function(){
+    if(!session.active) return;
+    if(document.visibilityState==="visible"){
+      requestWakeLock();
+      if(session.phase==="idle") startListening();
+      else if(session.phase==="listening" && !session.recog){ session.phase="idle"; startListening(); }
+    }
+  });
+
+  function startSession(){
+    if(!SR){
+      showToast("Trình duyệt này không hỗ trợ nhận giọng nói. Hãy mở trang bằng Chrome trên laptop — hoặc gõ chữ vào ô bên dưới, dịch & đọc vẫn chạy.");
+      setStatus(isPhone
+        ? "Trình duyệt trên điện thoại này không có dịch vụ nhận giọng nói nên nói trực tiếp không chạy được — thường do đang mở trang trong trình duyệt nhúng của ứng dụng. Bấm ⋯ / Chia sẻ → “Mở bằng trình duyệt” để mở bằng Chrome (Android) hoặc Safari (iPhone) rồi bấm BẮT ĐẦU lại. Trong lúc chờ, gõ chữ vào ô bên dưới — dịch & đọc vẫn chạy bình thường."
+        : "Trình duyệt hiện tại không nhận giọng nói được. Mở trang bằng Chrome trên laptop để dùng chế độ bấm BẮT ĐẦU tự nghe, hoặc dùng ô gõ chữ bên dưới.");
+      if(isPhone){ try{ micPanel.scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){} }
+      return;
+    }
+    // Mồi giọng đọc ngay trong thao tác bấm này: Safari/Chrome mobile chỉ cho phát
+    // tiếng sau một tương tác của người dùng — không mồi trước thì bản dịch đầu tiên câm.
+    if("speechSynthesis" in window){
+      try{ var primeU=new SpeechSynthesisUtterance(""); primeU.volume=0; speechSynthesis.speak(primeU); }catch(e){}
+    }
+    if(isPhone){
+      // Điện thoại KHÔNG tự mở cửa sổ phụ: cửa sổ phụ chiếm màn hình, trang điều
+      // khiển bị đẩy xuống nền và trình duyệt ngắt micro/nhận giọng ngay — đây là
+      // một nguyên nhân chính khiến bản cũ "không chạy" trên điện thoại. Hai cột
+      // dịch đã hiện ngay trên màn hình điện thoại; cần chiếu thì người dùng tự bấm nút TV.
+      requestWakeLock();
+    } else {
+      // Tự mở màn hình phụ cho TV / máy chiếu ngay trong thao tác bấm này (tránh bị chặn pop-up)
+      openDisplayWindow();
+    }
+    // Xin quyền micro tường minh — CHỈ MỘT LẦN khi bấm BẮT ĐẦU; stream được giữ
+    // sống suốt phiên nên các lượt nghe sau không gọi lại getUserMedia nữa.
+    setStatus("Đang xin quyền micro (chỉ lần này) — nếu trình duyệt hiện hộp hỏi, chọn “Cho phép mỗi khi truy cập trang web” để Chrome không hỏi lại trong suốt phiên dịch…");
+    ensureMic(false, function(ok){
+      if(!ok){
+        setStatus("Chưa dùng được micro nên chưa nghe được. Xem mục “Micro của thiết bị” ngay phía trên nút BẮT ĐẦU để cấp quyền / mở khoá micro, rồi bấm BẮT ĐẦU lại.");
+        showToast("Chưa có quyền micro — xem mục Micro của thiết bị để mở khoá.");
+        try{ micPanel.scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){}
+        return;
+      }
+      session.active=true;
+      session.errStreak=0; session.lastErr=null;
+      session.expect = state.mode==="one" ? "partner" : "me";
+      session.phase="idle";
+      updateStartUI();
+      startListening();
+      showToast("Đã bắt đầu phiên dịch trực tiếp — máy đang tự nghe cả hai phía.");
+    });
+  }
+  function stopSession(){
+    session.active=false;
+    releaseWakeLock();
+    haltRecog();
+    releaseMic(); // chỉ lúc DỪNG hẳn phiên mới nhả micro; trong phiên stream luôn được giữ
+    if("speechSynthesis" in window){ try{ speechSynthesis.cancel(); }catch(e){} }
+    updateStartUI();
+    setStatus("Đã dừng phiên dịch. Bấm BẮT ĐẦU khi muốn dịch tiếp — toàn bộ hội thoại vẫn giữ ở trên và trên màn hình phụ.");
+  }
+  startBtn.addEventListener("click",function(){
+    if(session.active) stopSession(); else startSession();
+  });
+  function forceTurn(who){
+    session.expect=who;
+    updateStartUI();
+    if(session.active && session.phase==="listening"){
+      haltRecog();
+      session.phase="idle";
+      startListening();
+    } else if(session.active){
+      showToast("Đã đặt lượt nghe tiếp theo: "+whoListenLabel(who)+".");
+    } else {
+      session.expect=who;
+      showToast("Lượt nghe đầu tiên khi bấm BẮT ĐẦU: "+whoListenLabel(who)+".");
+    }
+  }
+  $("turnMe").addEventListener("click",function(){ forceTurn("me"); });
+  $("turnPartner").addEventListener("click",function(){ forceTurn("partner"); });
+
+  /* ---------- Language switching ---------- */
+  function setLangs(meLang, partnerLang, silent){
+    var wasActive=session.active;
+    if(wasActive) haltRecog();
+    state.meLang=meLang;
+    state.pair=partnerLang;
+    $("langMe").value=meLang;
+    $("langPartner").value=partnerLang;
+    $("chipMe").textContent=LANGS[meLang].name;
+    $("chipPartner").textContent=LANGS[partnerLang].name;
+    $("tvOverlayTitle").textContent="Dịch hai chiều · "+LANGS[meLang].name+" ↔ "+LANGS[partnerLang].name;
+    if(meLang===partnerLang){
+      showToast("Hai phía đang chọn cùng một ngôn ngữ — hãy chọn hai ngôn ngữ khác nhau để dịch.");
+    }
+    state.entries.forEach(function(e){
+      var viNew=makePanelItem(e,"vi",false), pNew=makePanelItem(e,"partner",false);
+      if(e._viEl && e._viEl.parentNode) e._viEl.parentNode.replaceChild(viNew, e._viEl);
+      if(e._pEl && e._pEl.parentNode) e._pEl.parentNode.replaceChild(pNew, e._pEl);
+      e._viEl=viNew; e._pEl=pNew;
+    });
+    syncDisplay();
+    renderPhrases(currentCat);
+    if(wasActive){ session.phase="idle"; updateStartUI(); startListening(); }
+    else if(!silent) setStatus("Đã chọn cặp ngôn ngữ "+LANGS[meLang].name+" ↔ "+LANGS[partnerLang].name+". Bấm BẮT ĐẦU để dịch trực tiếp.");
+  }
+  $("langMe").addEventListener("change",function(){ setLangs(this.value, state.pair); });
+  $("langPartner").addEventListener("change",function(){ setLangs(state.meLang, this.value); });
+  $("swapLangBtn").addEventListener("click",function(){ setLangs(state.pair, state.meLang); });
+
+  /* ---------- Toggles (switch buttons) ---------- */
+  function bindSwitch(btnId, initial, cb){
+    var btn=$(btnId), on=initial;
+    function render(){ btn.classList.toggle("on", on); btn.setAttribute("aria-checked", on ? "true":"false"); }
+    btn.addEventListener("click",function(){ on=!on; render(); if(cb) cb(on); });
+    render();
+    return function(){ return on; };
+  }
+  bindSwitch("autoSpeakBtn", true, function(on){ state.autoSpeak=on; showToast(on?"Đã bật tự đọc bản dịch.":"Đã tắt tự đọc bản dịch — bấm 🔊 trên từng câu để nghe."); });
+  bindSwitch("faceBtn", false, function(on){ state.face=on; applyFaceMode(); showToast(on?"Đã xoay chữ phía đối tác 180° để người ngồi đối diện đọc.":"Đã tắt chế độ xoay chữ."); });
+
+  /* ---------- Typed input ---------- */
+  function typeGo(who){
+    var v=$("typeInput").value.trim();
+    if(!v){ showToast("Chưa có nội dung — gõ câu cần dịch vào ô trước đã."); return; }
+    $("typeInput").value="";
+    handleUtterance(who, v);
+  }
+  $("typeMine").addEventListener("click",function(){ typeGo("me"); });
+  $("typePartner").addEventListener("click",function(){ typeGo("partner"); });
+  $("typeInput").addEventListener("keydown",function(ev){
+    if(ev.key==="Enter" && (ev.ctrlKey||ev.metaKey)){ ev.preventDefault(); typeGo("me"); }
+  });
+
+  /* ---------- Clear & download ---------- */
+  $("clearBtn").addEventListener("click",function(){
+    state.entries=[];
+    var olds=convo.querySelectorAll(".pitem");
+    for(var i=0;i<olds.length;i++) olds[i].remove();
+    if(emptyVi) emptyVi.style.display="";
+    if(emptyPartner) emptyPartner.style.display="";
+    syncDisplay();
+    setStatus("Đã xoá hội thoại. Bấm BẮT ĐẦU để bắt đầu phiên mới.");
+  });
+  $("downloadBtn").addEventListener("click",function(){
+    if(!state.entries.length){ showToast("Chưa có câu nào trong hội thoại để tải."); return; }
+    var lines=["BIÊN BẢN HỘI THOẠI — PHIÊN DỊCH TRỰC TIẾP","Cặp ngôn ngữ: "+LANGS[state.meLang].name+" ↔ "+LANGS[state.pair].name,"Thời gian xuất: "+new Date().toLocaleString("vi-VN"),""];
+    state.entries.forEach(function(e){
+      lines.push("["+e.time+"] "+(e.who==="me"?"TÔI":"ĐỐI TÁC")+": "+e.orig);
+      lines.push("        → "+e.trans);
+    });
+    var blob=new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="bien-ban-hoi-thoai.txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+    showToast("Đã tải biên bản hội thoại (.txt).");
+  });
+
+  /* ---------- Mode tabs: Hai chiều / Một chiều / Phiên âm ---------- */
+  function setMode(m){
+    state.mode=m;
+    $("tabBi").setAttribute("aria-pressed", m==="bi" ? "true":"false");
+    $("tabOne").setAttribute("aria-pressed", m==="one" ? "true":"false");
+    $("tabPin").setAttribute("aria-pressed", m==="pin" ? "true":"false");
+    document.querySelector(".dock").classList.toggle("one-way", m==="one");
+    document.body.classList.toggle("pinyin-on", m==="pin");
+    if(m==="one" && session.active) forceTurn("partner");
+    if(m==="bi"){
+      $("modePill").textContent="Dịch hai chiều";
+      $("modeDesc").textContent="Thay vì chỉ dịch từ khóa, chế độ hai chiều xử lý các cuộc hội thoại tự nhiên và tức thì giữa hai ngôn ngữ, đồng thời bảo toàn trọn vẹn ý định và mọi sắc thái tinh tế trong lời nói của bạn.";
+      if(!session.active) setStatus("Chế độ hai chiều: bấm BẮT ĐẦU một lần, máy tự nghe luân phiên cả hai phía.");
+    } else if(m==="one"){
+      $("modePill").textContent="Dịch một chiều";
+      $("modeDesc").textContent="Chỉ nghe một phía: đối tác nói "+LANGS[state.pair].name+", máy dịch sang "+LANGS[state.meLang].name+" và đọc to. Hợp khi đối tác thuyết trình hoặc báo cáo dài, phía tôi chỉ cần nghe hiểu.";
+      if(!session.active) setStatus("Chế độ một chiều: bấm BẮT ĐẦU, máy chỉ nghe đối tác nói "+LANGS[state.pair].name+" → dịch sang "+LANGS[state.meLang].name+".");
+    } else {
+      $("modePill").textContent="Phiên âm";
+      $("modeDesc").textContent="Hiện thêm phiên âm pinyin dưới mỗi câu tiếng Trung (khi một phía dùng tiếng Trung) để đọc theo được. Chế độ nói vẫn là hai chiều như bình thường.";
+      setStatus((state.pair==="zh"||state.meLang==="zh") ? "Đã bật phiên âm pinyin cho các câu tiếng Trung." : "Phiên âm pinyin chỉ áp dụng khi một trong hai phía dùng tiếng Trung — cặp ngôn ngữ hiện tại không có tiếng Trung, nội dung vẫn dịch hai chiều bình thường.");
+    }
+  }
+  $("tabBi").addEventListener("click",function(){ setMode("bi"); });
+  $("tabOne").addEventListener("click",function(){ setMode("one"); });
+  $("tabPin").addEventListener("click",function(){ setMode("pin"); });
+
+  /* ---------- Swap the two columns ---------- */
+  $("swapBtn").addEventListener("click",function(){
+    convo.classList.toggle("swapped");
+    showToast("Đã đổi vị trí hai cột trái / phải.");
+  });
+
+  /* ---------- TV / projector display window ---------- */
+  var displayWin=null, dispRows=null, dispTitle=null;
+  var DISPLAY_CSS="*{box-sizing:border-box}body{margin:0;font-family:'Be Vietnam Pro','Noto Sans SC',system-ui,sans-serif;background:#0B0B0F;color:#fff;padding:26px 30px}h1{font-size:26px;margin:0 0 4px}.sub{color:#9A9AB0;font-size:15px;margin-bottom:18px}.rows{display:flex;flex-direction:column;gap:14px}.row{display:grid;grid-template-columns:1fr 1fr;gap:18px;background:#17171F;border:1px solid #2A2A38;border-radius:16px;padding:18px 20px}.who{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.75}.txt{font-size:30px;font-weight:700;line-height:1.4;margin-top:5px;word-break:break-word}.cell.p .txt{color:#FFB38A}.empty{color:#9A9AB0;font-size:22px;text-align:center;padding:48px 10px}.foot{margin-top:20px;display:flex;gap:10px}button{border:0;border-radius:12px;padding:12px 20px;font-weight:800;font-size:15px;cursor:pointer;background:#E8490F;color:#fff}button.ghost{background:#26262F;color:#fff}";
+  function buildDisplay(){
+    var d=displayWin.document;
+    d.title="Màn hình trình chiếu — Dịch hai chiều";
+    d.body.innerHTML="";
+    var st=d.createElement("style"); st.textContent=DISPLAY_CSS; d.head.appendChild(st);
+    var h=d.createElement("h1"); dispTitle=h; d.body.appendChild(h);
+    var sub=d.createElement("div"); sub.className="sub"; sub.textContent="Màn hình trình chiếu — chỉ hiển thị nội dung dịch. Điều khiển (micro, ngôn ngữ, câu mẫu) ở trên laptop."; d.body.appendChild(sub);
+    dispRows=d.createElement("div"); dispRows.className="rows"; d.body.appendChild(dispRows);
+    var foot=d.createElement("div"); foot.className="foot";
+    var b1=d.createElement("button"); b1.textContent="⬇ Tải bản song song (2 cột)";
+    b1.addEventListener("click",function(){ downloadParallel(); });
+    var b2=d.createElement("button"); b2.textContent="✕ Đóng màn hình này"; b2.className="ghost";
+    b2.addEventListener("click",function(){ if(displayWin) displayWin.close(); });
+    foot.appendChild(b1); foot.appendChild(b2); d.body.appendChild(foot);
+    renderDisplayWin();
+  }
+  function fillRows(container, doc){
+    container.innerHTML="";
+    if(!state.entries.length && !liveInterim.text){
+      var em=doc.createElement("div"); em.className=container.id==="tvRows" ? "tv-empty":"empty";
+      em.textContent="Chưa có nội dung — bắt đầu nói ở màn điều khiển, hai cột dịch sẽ hiện tại đây với chữ lớn.";
+      container.appendChild(em); return;
+    }
+    state.entries.forEach(function(e){
+      var t=entryTexts(e);
+      var row=doc.createElement("div"); row.className=container.id==="tvRows" ? "tv-rowitem":"row";
+      var c1=doc.createElement("div"); c1.className="cell";
+      var w1=doc.createElement("div"); w1.className="who"; w1.textContent="Tôi · "+LANGS[state.meLang].name+" · "+e.time;
+      var x1=doc.createElement("div"); x1.className="txt"; x1.textContent=t.vi;
+      c1.appendChild(w1); c1.appendChild(x1);
+      var c2=doc.createElement("div"); c2.className="cell partner-cell p";
+      var w2=doc.createElement("div"); w2.className="who"; w2.textContent="Đối tác · "+LANGS[state.pair].name+" · "+e.time;
+      var x2=doc.createElement("div"); x2.className="txt"; x2.textContent=t.partner;
+      c2.appendChild(w2); c2.appendChild(x2);
+      row.appendChild(c1); row.appendChild(c2);
+      container.appendChild(row);
+    });
+    if(liveInterim.text){
+      var lrow=doc.createElement("div"); lrow.className=container.id==="tvRows" ? "tv-rowitem":"row";
+      lrow.style.opacity=".75";
+      var lc1=doc.createElement("div"); lc1.className="cell";
+      var lw1=doc.createElement("div"); lw1.className="who";
+      lw1.textContent = liveInterim.who==="me" ? "Tôi · "+LANGS[state.meLang].name+" · đang nói…" : "Đối tác · "+LANGS[state.pair].name+" · đang nói…";
+      var lx1=doc.createElement("div"); lx1.className="txt"; lx1.textContent=liveInterim.text;
+      lc1.appendChild(lw1); lc1.appendChild(lx1);
+      var lc2=doc.createElement("div"); lc2.className="cell partner-cell p";
+      var lw2=doc.createElement("div"); lw2.className="who"; lw2.textContent="Bản dịch";
+      var lx2=doc.createElement("div"); lx2.className="txt"; lx2.textContent="Đang dịch…";
+      lc2.appendChild(lw2); lc2.appendChild(lx2);
+      if(liveInterim.who==="me"){ lrow.appendChild(lc1); lrow.appendChild(lc2); }
+      else { lrow.appendChild(lc2); lrow.appendChild(lc1); }
+      container.appendChild(lrow);
+    }
+    container.scrollTop=container.scrollHeight;
+  }
+  function renderDisplayWin(){
+    if(displayWin && !displayWin.closed && dispRows){
+      if(dispTitle) dispTitle.textContent="Dịch hai chiều · "+LANGS[state.meLang].name+" ↔ "+LANGS[state.pair].name;
+      fillRows(dispRows, displayWin.document);
+      try{ displayWin.scrollTo(0, displayWin.document.body.scrollHeight); }catch(e){}
+    }
+  }
+  function renderOverlay(){ fillRows($("tvRows"), document); }
+  function syncDisplay(){
+    renderDisplayWin();
+    if($("tvOverlay").classList.contains("show")) renderOverlay();
+  }
+  function showTvOverlay(){
+    $("tvOverlayTitle").textContent="Dịch hai chiều · "+LANGS[state.meLang].name+" ↔ "+LANGS[state.pair].name;
+    $("tvOverlay").classList.add("show");
+    renderOverlay();
+    var el=$("tvOverlay");
+    if(el.requestFullscreen){ el.requestFullscreen().catch(function(){}); }
+  }
+  function openDisplayWindow(){
+    if(displayWin && !displayWin.closed){ displayWin.focus(); renderDisplayWin(); return true; }
+    displayWin=window.open("", "ManHinhTrinhChieuTV", "width=1280,height=800");
+    if(!displayWin){
+      showTvOverlay();
+      showToast("Trình duyệt đã chặn cửa sổ phụ — đã mở trình chiếu ngay trên trang. Cho phép pop-up cho trang này để mở cửa sổ riêng kéo sang TV.");
+      return false;
+    }
+    buildDisplay();
+    showToast("Đã mở màn hình trình chiếu. Kéo cửa sổ đó sang TV / máy chiếu (Win + P → Extend) rồi bấm F11 để toàn màn hình.");
+    return true;
+  }
+  $("tvBtn").addEventListener("click",function(){ openDisplayWindow(); });
+  $("tvOverlayClose").addEventListener("click",function(){
+    $("tvOverlay").classList.remove("show");
+    if(document.fullscreenElement){ document.exitFullscreen().catch(function(){}); }
+  });
+  document.addEventListener("keydown",function(ev){
+    if(ev.key==="Escape" && $("tvOverlay").classList.contains("show")){
+      $("tvOverlay").classList.remove("show");
+    }
+  });
+  $("presentBtn").addEventListener("click",function(){
+    var frame=document.querySelector(".saydi-frame");
+    if(frame && frame.requestFullscreen){
+      frame.requestFullscreen().then(function(){ showToast("Đang trình chiếu toàn màn hình. Bấm Esc để thoát."); }).catch(function(){ showTvOverlay(); });
+    } else { showTvOverlay(); }
+  });
+
+  /* ---------- Parallel (2-column) download ---------- */
+  function downloadParallel(){
+    if(!state.entries.length){ showToast("Chưa có câu nào trong hội thoại để tải."); return; }
+    var rowsHtml=state.entries.map(function(e,i){
+      var t=entryTexts(e);
+      return "<tr><td>"+(i+1)+"</td><td>"+esc(e.time)+"</td><td>"+esc(t.vi)+"</td><td>"+esc(t.partner)+"</td></tr>";
+    }).join("");
+    var html="<!doctype html><html lang='vi'><head><meta charset='utf-8'><title>Biên bản song song — "+esc(LANGS[state.meLang].name)+" ↔ "+esc(LANGS[state.pair].name)+"</title>"+
+      "<style>body{font-family:'Times New Roman',serif;margin:32px;color:#111}h1{font-size:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:8px 10px;vertical-align:top;text-align:left}th{background:#f2f2f2}td:first-child,td:nth-child(2){white-space:nowrap}</style></head><body>"+
+      "<h1>BIÊN BẢN HỘI THOẠI SONG SONG — "+esc(LANGS[state.meLang].name.toUpperCase())+" ↔ "+esc(LANGS[state.pair].name.toUpperCase())+"</h1>"+
+      "<p>Thời gian xuất: "+esc(new Date().toLocaleString("vi-VN"))+" · Tổng số câu: "+state.entries.length+"</p>"+
+      "<table><thead><tr><th>STT</th><th>Giờ</th><th>"+esc(LANGS[state.meLang].name)+"</th><th>"+esc(LANGS[state.pair].name)+"</th></tr></thead><tbody>"+rowsHtml+"</tbody></table></body></html>";
+    var blob=new Blob([html],{type:"text/html;charset=utf-8"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="bien-ban-song-song.html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+    showToast("Đã tải biên bản song song 2 cột (.html) — mở lên là xem/in được ngay.");
+  }
+  $("downloadParallelBtn").addEventListener("click", downloadParallel);
+
+  /* ---------- Phrases ---------- */
+  var CATS=["Tất cả","Chào hỏi","Họp & làm việc","Thương mại","Du lịch","Hỗ trợ"];
+  var currentCat="Tất cả";
+  var catRow=$("catRow"), phraseGrid=$("phraseGrid");
+  CATS.forEach(function(c){
+    var b=document.createElement("button");
+    b.type="button"; b.textContent=c;
+    b.setAttribute("aria-pressed", c===currentCat ? "true":"false");
+    b.addEventListener("click",function(){
+      currentCat=c;
+      var bs=catRow.querySelectorAll("button");
+      for(var i=0;i<bs.length;i++) bs[i].setAttribute("aria-pressed", bs[i].textContent===c ? "true":"false");
+      renderPhrases(c);
+    });
+    catRow.appendChild(b);
+  });
+  function renderPhrases(cat){
+    phraseGrid.innerHTML="";
+    PHRASES.filter(function(p){ return cat==="Tất cả"||p.cat===cat; }).forEach(function(p){
+      var card=document.createElement("div"); card.className="phrase";
+      card.innerHTML =
+        '<span class="cat-tag">'+esc(p.cat)+'</span>'+
+        '<div class="vi">'+esc(p.vi)+'</div>'+
+        '<div class="tr" style="font-size:14px;color:var(--muted)">Dịch sang '+esc(LANGS[state.pair].name)+' · nghe đọc to</div>'+
+        '<div class="row">'+
+          '<button type="button" class="speak-btn">🌐 Dịch &amp; đọc câu này</button>'+
+        '</div>';
+      (function(phrase){
+        card.querySelector(".speak-btn").addEventListener("click",function(){
+          handleUtterance("me", phrase.vi);
+          setStatus("Đang dịch câu mẫu sang "+LANGS[state.pair].name+"…");
+        });
+      })(p);
+      phraseGrid.appendChild(card);
+    });
+  }
+  renderPhrases(currentCat);
+
+  if(!SR){
+    setStatus("Trình duyệt hiện tại không hỗ trợ nhận giọng nói — bạn vẫn gõ chữ để dịch & nghe đọc được. Để nói trực tiếp, mở trang này bằng Chrome trên Android hoặc máy tính.");
+  }
+})();
+</script>
+</body>
+</html>
